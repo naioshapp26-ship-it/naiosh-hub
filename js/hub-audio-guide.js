@@ -51,7 +51,7 @@
     if (document.querySelector('link[data-hub-audio-css]')) return;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = `${ASSET_PREFIX}css/hub-audio-guide.css?v=1`;
+    link.href = `${ASSET_PREFIX}css/hub-audio-guide.css?v=2`;
     link.setAttribute('data-hub-audio-css', '1');
     document.head.appendChild(link);
   };
@@ -139,7 +139,7 @@
         <div class="hub-audio-panel-head">
           <div>
             <h3><i class="fas fa-headset"></i> الدليل الصوتي المحوكم</h3>
-            <p>فصحى · لهجات عربية · English · اردو · سرعة · تشغيل / إيقاف مؤقت / إيقاف</p>
+            <p>فصحى · لهجات · English · اردو · سرعة · تشغيل / خطوة للخلف / أعلى الصفحة</p>
           </div>
           <button type="button" class="hub-audio-close" data-hub-audio-close aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
         </div>
@@ -171,14 +171,31 @@
             <button type="button" class="is-pause" data-hub-audio-pause><i class="fas fa-pause"></i> إيقاف مؤقت</button>
             <button type="button" class="is-stop" data-hub-audio-stop><i class="fas fa-stop"></i> إيقاف</button>
           </div>
+          <div class="hub-audio-controls hub-audio-controls--nav" role="group" aria-label="تنقل">
+            <button type="button" class="is-prev" data-hub-audio-prev-step><i class="fas fa-backward-step"></i> خطوة للخلف</button>
+            <button type="button" class="is-top" data-hub-audio-to-top><i class="fas fa-arrow-up"></i> للأعلى</button>
+            <button type="button" class="is-back" data-hub-page-back><i class="fas fa-arrow-right"></i> رجوع صفحة</button>
+          </div>
         </div>
         <div class="hub-audio-status" data-hub-audio-status>جاهز لقراءة الصفحة الحالية والأنظمة التابعة.</div>
-        <div class="hub-audio-badge"><i class="fas fa-shield-halved"></i> محوكم · نصوص معتمدة لهوب والأنظمة</div>
+        <div class="hub-audio-badge"><i class="fas fa-shield-halved"></i> محوكم · يظهر في كل صفحات هوب والأنظمة</div>
         <div class="hub-audio-preview" data-hub-audio-preview></div>
       </div>
-      <button type="button" class="hub-audio-fab" data-hub-audio-fab aria-label="الدليل الصوتي" title="الدليل الصوتي المحوكم">
-        <i class="fas fa-headphones"></i>
-      </button>
+      <div class="hub-audio-dock" data-hub-audio-dock aria-label="أدوات الدليل الصوتي والتنقل">
+        <button type="button" class="hub-audio-fab" data-hub-audio-fab aria-label="الدليل الصوتي" title="الدليل الصوتي — تشغيل">
+          <i class="fas fa-headphones"></i>
+          <span class="hub-audio-fab-label">دليل صوتي</span>
+        </button>
+        <button type="button" class="hub-audio-dock-btn is-prev" data-hub-audio-prev-step title="رجوع خطوة في الدليل" aria-label="رجوع خطوة في الدليل">
+          <i class="fas fa-backward-step"></i>
+        </button>
+        <button type="button" class="hub-audio-dock-btn is-back" data-hub-page-back title="رجوع للصفحة السابقة" aria-label="رجوع للصفحة السابقة">
+          <i class="fas fa-arrow-right"></i>
+        </button>
+        <button type="button" class="hub-audio-dock-btn is-top" data-hub-audio-to-top title="الرجوع لأعلى الصفحة" aria-label="الرجوع لأعلى الصفحة">
+          <i class="fas fa-arrow-up"></i>
+        </button>
+      </div>
     `;
     document.body.appendChild(root);
 
@@ -200,6 +217,7 @@
 
     const setPlayingUi = (playing) => {
       fab.classList.toggle('is-playing', playing);
+      root.querySelector('[data-hub-audio-dock]')?.classList.toggle('is-playing', playing);
       document.querySelectorAll('[data-hub-audio-hero]').forEach((el) => el.classList.toggle('is-playing', playing));
     };
 
@@ -322,6 +340,49 @@
       setStatus('تم الإيقاف.');
     };
 
+    const prevStep = () => {
+      if (!queue.length) {
+        const text = refreshPreview();
+        queue = chunkText(text);
+        queueIndex = 0;
+      }
+      if (!queue.length) {
+        setStatus('لا توجد خطوات صوتية في هذه الصفحة.');
+        return;
+      }
+      try {
+        window.speechSynthesis?.cancel?.();
+      } catch {
+        /* ignore */
+      }
+      queueIndex = Math.max(0, queueIndex - 1);
+      state = 'playing';
+      setOpen(true);
+      speakNext();
+      setStatus(`رجوع خطوة… (${queueIndex + 1}/${queue.length})`);
+    };
+
+    const goToTop = () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setStatus('تم الرجوع لأعلى الصفحة.');
+    };
+
+    const goPageBack = () => {
+      try {
+        if (document.referrer && new URL(document.referrer).origin === window.location.origin && window.history.length > 1) {
+          window.history.back();
+          return;
+        }
+      } catch {
+        /* ignore */
+      }
+      if (window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+      window.location.href = `${ASSET_PREFIX}index.html`;
+    };
+
     const setOpen = (next) => {
       open = next;
       panel.hidden = !open;
@@ -351,11 +412,21 @@
       hero.appendChild(btn);
     };
 
-    fab.addEventListener('click', () => setOpen(!open));
+    fab.addEventListener('click', () => {
+      if (!open) {
+        setOpen(true);
+        play();
+        return;
+      }
+      setOpen(false);
+    });
     root.querySelector('[data-hub-audio-close]')?.addEventListener('click', () => setOpen(false));
-    root.querySelector('[data-hub-audio-play]')?.addEventListener('click', play);
-    root.querySelector('[data-hub-audio-pause]')?.addEventListener('click', pause);
-    root.querySelector('[data-hub-audio-stop]')?.addEventListener('click', stop);
+    root.querySelectorAll('[data-hub-audio-play]').forEach((el) => el.addEventListener('click', play));
+    root.querySelectorAll('[data-hub-audio-pause]').forEach((el) => el.addEventListener('click', pause));
+    root.querySelectorAll('[data-hub-audio-stop]').forEach((el) => el.addEventListener('click', stop));
+    root.querySelectorAll('[data-hub-audio-prev-step]').forEach((el) => el.addEventListener('click', prevStep));
+    root.querySelectorAll('[data-hub-audio-to-top]').forEach((el) => el.addEventListener('click', goToTop));
+    root.querySelectorAll('[data-hub-page-back]').forEach((el) => el.addEventListener('click', goPageBack));
 
     langSelect.addEventListener('change', () => {
       lang = langSelect.value;
@@ -387,6 +458,9 @@
       play,
       pause,
       stop,
+      prevStep,
+      goToTop,
+      goPageBack,
       setLang: (id) => {
         if (!LANGS.some((l) => l.id === id)) return;
         lang = id;
