@@ -100,4 +100,22 @@
     (document.head || document.documentElement).appendChild(script);
   };
   loadControlNav();
+
+  /** الدليل الصوتي المحوكم — يظهر في كل الصفحات */
+  const loadAudioGuide = () => {
+    if (window.__hubAudioGuideMounted || document.querySelector('script[data-hub-audio-guide]')) return;
+    const inSystems = /\/systems\//i.test((window.location.pathname || '').replace(/\\/g, '/'));
+    const prefix = inSystems ? '../' : '';
+    const scripts = document.createElement('script');
+    scripts.src = `${prefix}js/hub-audio-guide-scripts.js?v=1`;
+    scripts.defer = true;
+    scripts.dataset.hubAudioScripts = '1';
+    const main = document.createElement('script');
+    main.src = `${prefix}js/hub-audio-guide.js?v=2`;
+    main.defer = true;
+    main.dataset.hubAudioGuide = '1';
+    (document.head || document.documentElement).appendChild(scripts);
+    (document.head || document.documentElement).appendChild(main);
+  };
+  loadAudioGuide();
 })();
