@@ -332,4 +332,25 @@
   window.addEventListener('load', () => {
     if (!document.querySelector('[data-ai-assistant-root]')) boot();
   });
+
+  /** حمّل الدليل الصوتي المحوكم على كل صفحة فيها وكيل الذكاء */
+  const loadAudioGuide = () => {
+    if (window.__hubAudioGuideMounted || document.querySelector('script[data-hub-audio-guide]')) return;
+    const prefix = ASSET_PREFIX;
+    const scripts = document.createElement('script');
+    scripts.src = `${prefix}js/hub-audio-guide-scripts.js?v=1`;
+    scripts.defer = true;
+    scripts.setAttribute('data-hub-audio-scripts', '1');
+    const main = document.createElement('script');
+    main.src = `${prefix}js/hub-audio-guide.js?v=1`;
+    main.defer = true;
+    main.setAttribute('data-hub-audio-guide', '1');
+    document.head.appendChild(scripts);
+    document.head.appendChild(main);
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', loadAudioGuide, { once: true });
+  } else {
+    loadAudioGuide();
+  }
 })();
