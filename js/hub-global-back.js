@@ -111,7 +111,7 @@
     scripts.defer = true;
     scripts.dataset.hubAudioScripts = '1';
     const main = document.createElement('script');
-    main.src = `${prefix}js/hub-audio-guide.js?v=2`;
+    main.src = `${prefix}js/hub-audio-guide.js?v=3`;
     main.defer = true;
     main.dataset.hubAudioGuide = '1';
     (document.head || document.documentElement).appendChild(scripts);

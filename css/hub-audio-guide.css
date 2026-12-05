@@ -126,6 +126,53 @@
   color: #1d4ed8;
 }
 
+.hub-audio-dock-btn.is-gender {
+  color: #be185d;
+  background: #fdf2f8;
+  border-color: #fbcfe8;
+}
+
+.hub-audio-dock-btn.is-gender.is-male {
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-color: #bfdbfe;
+}
+
+.hub-audio-gender-toggle {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid #f9a8d4;
+  border-radius: 0.85rem;
+  padding: 0.7rem 0.85rem;
+  background: linear-gradient(135deg, #fdf2f8, #fff);
+  color: #be185d;
+  font: inherit;
+  font-weight: 900;
+  font-size: 0.88rem;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(190, 24, 93, 0.12);
+  transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.hub-audio-gender-toggle:hover {
+  transform: translateY(-1px);
+}
+
+.hub-audio-gender-toggle.is-male {
+  border-color: #93c5fd;
+  background: linear-gradient(135deg, #eff6ff, #fff);
+  color: #1d4ed8;
+  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.12);
+}
+
+.hub-audio-gender-field[hidden],
+.hub-audio-dock-btn.is-gender[hidden] {
+  display: none !important;
+}
+
 .hub-audio-panel {
   position: fixed;
   bottom: 14rem;

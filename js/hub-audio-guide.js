@@ -51,7 +51,7 @@
     if (document.querySelector('link[data-hub-audio-css]')) return;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = `${ASSET_PREFIX}css/hub-audio-guide.css?v=2`;
+    link.href = `${ASSET_PREFIX}css/hub-audio-guide.css?v=3`;
     link.setAttribute('data-hub-audio-css', '1');
     document.head.appendChild(link);
   };
@@ -79,18 +79,46 @@
 
   const langMeta = (id) => LANGS.find((l) => l.id === id) || LANGS[0];
 
-  const pickVoice = (locale) => {
+  const FEMALE_HINTS =
+    /female|woman|girl|أنثى|انثى|حور|هدى|هدي|سلمى|سلمي|ليلى|ليلي|نورا|هبة|فاطمة|فاطمه|عائشة|عايشة|zira|susan|samantha|karen|moira|tessa|fiona|victoria|hazel|heather|anna|allison|ava|emma|sara|sarah|layla|salma|hoda|heba|nora|laila/i;
+  const MALE_HINTS =
+    /male|man|boy|ذكر|رجل|ماجد|نايف|طارق|عمر|أحمد|احمد|محمود|يوسف|mark|david|daniel|thomas|alex|james|george|fred|bruce|ravi|maged|naayf|tariq|omar|ahmed|yousef|youssef/i;
+
+  const guessGender = (voice) => {
+    const name = String(voice?.name || voice?.voiceURI || '');
+    if (FEMALE_HINTS.test(name)) return 'female';
+    if (MALE_HINTS.test(name)) return 'male';
+    return '';
+  };
+
+  const voicesForLocale = (locale) => {
     const voices = window.speechSynthesis?.getVoices?.() || [];
-    if (!voices.length) return null;
+    if (!voices.length) return [];
     const primary = String(locale || '').toLowerCase();
     const prefix = primary.split('-')[0];
-    return (
-      voices.find((v) => String(v.lang || '').toLowerCase() === primary) ||
-      voices.find((v) => String(v.lang || '').toLowerCase().startsWith(prefix + '-')) ||
-      voices.find((v) => String(v.lang || '').toLowerCase().startsWith(prefix)) ||
-      null
-    );
+    const exact = voices.filter((v) => String(v.lang || '').toLowerCase() === primary);
+    const regional = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(prefix + '-'));
+    const langOnly = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(prefix));
+    const seen = new Set();
+    return [...exact, ...regional, ...langOnly].filter((v) => {
+      const key = `${v.name}|${v.lang}|${v.voiceURI}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   };
+
+  const pickVoice = (locale, gender = 'female') => {
+    const list = voicesForLocale(locale);
+    if (!list.length) return null;
+    const want = gender === 'male' ? 'male' : 'female';
+    const matched = list.find((v) => guessGender(v) === want);
+    if (matched) return matched;
+    // إن لم يتوفر صوت مطابق للجنس — اختر أول صوت للغة، مع تعديل النبرة لاحقًا
+    return list[0] || null;
+  };
+
+  const pitchForGender = (gender) => (gender === 'male' ? 0.85 : 1.12);
 
   const chunkText = (text, max = 180) => {
     const clean = String(text || '')
@@ -124,6 +152,7 @@
 
     const prefs = readPrefs();
     let lang = prefs.lang || 'ar-fusha';
+    let gender = prefs.gender === 'male' ? 'male' : 'female';
     let rate = Number(prefs.rate);
     if (!Number.isFinite(rate) || rate < SPEED_MIN || rate > SPEED_MAX) rate = 1;
     let open = false;
@@ -139,11 +168,18 @@
         <div class="hub-audio-panel-head">
           <div>
             <h3><i class="fas fa-headset"></i> الدليل الصوتي المحوكم</h3>
-            <p>فصحى · لهجات · English · اردو · سرعة · تشغيل / خطوة للخلف / أعلى الصفحة</p>
+            <p>فصحى · لهجات · English · اردو · صوت ذكر/أنثى · سرعة · تشغيل</p>
           </div>
           <button type="button" class="hub-audio-close" data-hub-audio-close aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
         </div>
         <div class="hub-audio-grid">
+          <div class="hub-audio-field hub-audio-gender-field" data-hub-audio-gender-wrap>
+            <label>صوت العربية</label>
+            <button type="button" class="hub-audio-gender-toggle" data-hub-audio-gender aria-pressed="false" title="تبديل صوت ذكر / أنثى">
+              <i class="fas fa-venus" aria-hidden="true"></i>
+              <span data-hub-audio-gender-label>صوت أنثى</span>
+            </button>
+          </div>
           <div class="hub-audio-field">
             <label for="hub-audio-lang">اللغة / اللهجة</label>
             <select id="hub-audio-lang" data-hub-audio-lang>
@@ -186,6 +222,9 @@
           <i class="fas fa-headphones"></i>
           <span class="hub-audio-fab-label">دليل صوتي</span>
         </button>
+        <button type="button" class="hub-audio-dock-btn is-gender" data-hub-audio-gender title="تبديل صوت ذكر / أنثى" aria-label="تبديل صوت ذكر / أنثى">
+          <i class="fas fa-venus" data-hub-audio-gender-icon aria-hidden="true"></i>
+        </button>
         <button type="button" class="hub-audio-dock-btn is-prev" data-hub-audio-prev-step title="رجوع خطوة في الدليل" aria-label="رجوع خطوة في الدليل">
           <i class="fas fa-backward-step"></i>
         </button>
@@ -213,6 +252,30 @@
 
     const setStatus = (msg) => {
       if (statusEl) statusEl.textContent = msg;
+    };
+
+    const isArabicLang = () => String(lang || '').startsWith('ar');
+
+    const syncGenderUi = () => {
+      const female = gender !== 'male';
+      const label = female ? 'صوت أنثى' : 'صوت ذكر';
+      const icon = female ? 'fas fa-venus' : 'fas fa-mars';
+      root.querySelectorAll('[data-hub-audio-gender]').forEach((btn) => {
+        btn.classList.toggle('is-male', !female);
+        btn.classList.toggle('is-female', female);
+        btn.setAttribute('aria-pressed', String(!female));
+        btn.title = female ? 'التبديل إلى صوت ذكر' : 'التبديل إلى صوت أنثى';
+        const iconEl = btn.querySelector('i');
+        if (iconEl) iconEl.className = icon;
+      });
+      root.querySelectorAll('[data-hub-audio-gender-label]').forEach((el) => {
+        el.textContent = label;
+      });
+      const wrap = root.querySelector('[data-hub-audio-gender-wrap]');
+      if (wrap) wrap.hidden = !isArabicLang();
+      root.querySelectorAll('.hub-audio-dock-btn.is-gender').forEach((btn) => {
+        btn.hidden = !isArabicLang();
+      });
     };
 
     const setPlayingUi = (playing) => {
@@ -268,8 +331,9 @@
       const utter = new SpeechSynthesisUtterance(queue[queueIndex]);
       utter.lang = meta.locale;
       utter.rate = rate;
-      utter.pitch = 1;
-      const voice = pickVoice(meta.locale);
+      const useGender = isArabicLang() ? gender : 'female';
+      utter.pitch = isArabicLang() ? pitchForGender(useGender) : 1;
+      const voice = pickVoice(meta.locale, useGender);
       if (voice) utter.voice = voice;
       utter.onend = () => {
         queueIndex += 1;
@@ -282,7 +346,10 @@
       currentUtter = utter;
       state = 'playing';
       setPlayingUi(true);
-      setStatus(`تشغيل… (${queueIndex + 1}/${queue.length}) · ${meta.label} · ${rate.toFixed(1)}×`);
+      const genderLabel = isArabicLang() ? (gender === 'male' ? 'ذكر' : 'أنثى') : '';
+      setStatus(
+        `تشغيل… (${queueIndex + 1}/${queue.length}) · ${meta.label}${genderLabel ? ` · ${genderLabel}` : ''} · ${rate.toFixed(1)}×`
+      );
       window.speechSynthesis.speak(utter);
     };
 
@@ -320,7 +387,31 @@
       } else {
         start();
       }
-      writePrefs({ lang, rate });
+      writePrefs({ lang, rate, gender });
+    };
+
+    const toggleGender = () => {
+      if (!isArabicLang()) {
+        setStatus('تبديل صوت الذكر/الأنثى متاح مع اللغة العربية.');
+        return;
+      }
+      gender = gender === 'male' ? 'female' : 'male';
+      writePrefs({ lang, rate, gender });
+      syncGenderUi();
+      setStatus(gender === 'male' ? 'تم التبديل إلى صوت ذكر.' : 'تم التبديل إلى صوت أنثى.');
+      if (state === 'playing' || state === 'paused') {
+        const keepIndex = queueIndex;
+        const keepQueue = queue.slice();
+        try {
+          window.speechSynthesis?.cancel?.();
+        } catch {
+          /* ignore */
+        }
+        queue = keepQueue.length ? keepQueue : chunkText(refreshPreview());
+        queueIndex = Math.min(keepIndex, Math.max(0, queue.length - 1));
+        state = 'playing';
+        speakNext();
+      }
     };
 
     const pause = () => {
@@ -427,10 +518,12 @@
     root.querySelectorAll('[data-hub-audio-prev-step]').forEach((el) => el.addEventListener('click', prevStep));
     root.querySelectorAll('[data-hub-audio-to-top]').forEach((el) => el.addEventListener('click', goToTop));
     root.querySelectorAll('[data-hub-page-back]').forEach((el) => el.addEventListener('click', goPageBack));
+    root.querySelectorAll('[data-hub-audio-gender]').forEach((el) => el.addEventListener('click', toggleGender));
 
     langSelect.addEventListener('change', () => {
       lang = langSelect.value;
-      writePrefs({ lang, rate });
+      writePrefs({ lang, rate, gender });
+      syncGenderUi();
       refreshPreview();
       if (state === 'playing' || state === 'paused') {
         cancelSpeech();
@@ -441,7 +534,7 @@
     rateInput.addEventListener('input', () => {
       rate = Number(rateInput.value) || 1;
       rateLabel.textContent = `${rate.toFixed(1)}×`;
-      writePrefs({ lang, rate });
+      writePrefs({ lang, rate, gender });
     });
 
     document.addEventListener('keydown', (event) => {
@@ -449,8 +542,9 @@
     });
 
     mountHeroIcon();
+    syncGenderUi();
     refreshPreview();
-    setStatus('جاهز. اختَر اللغة واضغط تشغيل لقراءة هذه الصفحة.');
+    setStatus('جاهز. اختَر اللغة وصوت الذكر/الأنثى ثم اضغط تشغيل.');
 
     window.HubAudioGuide = {
       open: () => setOpen(true),
@@ -461,11 +555,18 @@
       prevStep,
       goToTop,
       goPageBack,
+      toggleGender,
+      setGender: (value) => {
+        gender = value === 'male' ? 'male' : 'female';
+        writePrefs({ lang, rate, gender });
+        syncGenderUi();
+      },
       setLang: (id) => {
         if (!LANGS.some((l) => l.id === id)) return;
         lang = id;
         langSelect.value = id;
-        writePrefs({ lang, rate });
+        writePrefs({ lang, rate, gender });
+        syncGenderUi();
         refreshPreview();
       },
       setRate: (value) => {
@@ -473,7 +574,7 @@
         rate = next;
         rateInput.value = String(next);
         rateLabel.textContent = `${next.toFixed(1)}×`;
-        writePrefs({ lang, rate });
+        writePrefs({ lang, rate, gender });
       },
       LANGS,
     };
