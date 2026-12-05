@@ -1,0 +1,415 @@
+/**
+ * الدليل الصوتي المحوكم لنايوش هوب
+ * أيقونة مستقلة في الهيرو · فصحى/لهجات · إنجليزي · أوردو · سرعة · تشغيل/إيقاف/إيقاف مؤقت
+ */
+(() => {
+  'use strict';
+
+  if (window.__hubAudioGuideMounted) return;
+
+  const ASSET_PREFIX = (() => {
+    const path = (window.location.pathname || '').replace(/\\/g, '/');
+    return path.includes('/systems/') ? '../' : '';
+  })();
+
+  const STORAGE_KEY = 'naiosh_hub_audio_guide_prefs_v1';
+
+  const LANGS = [
+    { id: 'ar-fusha', label: 'العربية الفصحى', locale: 'ar-SA', group: 'ar' },
+    { id: 'ar-eg', label: 'لهجة مصرية', locale: 'ar-EG', group: 'ar' },
+    { id: 'ar-sa', label: 'لهجة سعودية / خليجية', locale: 'ar-SA', group: 'ar' },
+    { id: 'ar-ae', label: 'لهجة إماراتية', locale: 'ar-AE', group: 'ar' },
+    { id: 'ar-iq', label: 'لهجة عراقية', locale: 'ar-IQ', group: 'ar' },
+    { id: 'ar-sy', label: 'لهجة شامية', locale: 'ar-SY', group: 'ar' },
+    { id: 'ar-jo', label: 'لهجة أردنية', locale: 'ar-JO', group: 'ar' },
+    { id: 'ar-ma', label: 'لهجة مغاربية', locale: 'ar-MA', group: 'ar' },
+    { id: 'en', label: 'English', locale: 'en-US', group: 'en' },
+    { id: 'ur', label: 'اردو (Urdu)', locale: 'ur-PK', group: 'ur' },
+  ];
+
+  const SPEED_MIN = 0.6;
+  const SPEED_MAX = 1.6;
+  const SPEED_STEP = 0.1;
+
+  const readPrefs = () => {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+    } catch {
+      return {};
+    }
+  };
+
+  const writePrefs = (prefs) => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const ensureCss = () => {
+    if (document.querySelector('link[data-hub-audio-css]')) return;
+    const link = document.createElement('link');
+    link.rel = 'stylesheet';
+    link.href = `${ASSET_PREFIX}css/hub-audio-guide.css?v=1`;
+    link.setAttribute('data-hub-audio-css', '1');
+    document.head.appendChild(link);
+  };
+
+  const ensureScripts = () =>
+    new Promise((resolve) => {
+      if (window.HubAudioGuideScripts) {
+        resolve();
+        return;
+      }
+      const existing = document.querySelector('script[data-hub-audio-scripts]');
+      if (existing) {
+        existing.addEventListener('load', () => resolve());
+        existing.addEventListener('error', () => resolve());
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = `${ASSET_PREFIX}js/hub-audio-guide-scripts.js?v=1`;
+      s.async = true;
+      s.setAttribute('data-hub-audio-scripts', '1');
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.head.appendChild(s);
+    });
+
+  const langMeta = (id) => LANGS.find((l) => l.id === id) || LANGS[0];
+
+  const pickVoice = (locale) => {
+    const voices = window.speechSynthesis?.getVoices?.() || [];
+    if (!voices.length) return null;
+    const primary = String(locale || '').toLowerCase();
+    const prefix = primary.split('-')[0];
+    return (
+      voices.find((v) => String(v.lang || '').toLowerCase() === primary) ||
+      voices.find((v) => String(v.lang || '').toLowerCase().startsWith(prefix + '-')) ||
+      voices.find((v) => String(v.lang || '').toLowerCase().startsWith(prefix)) ||
+      null
+    );
+  };
+
+  const chunkText = (text, max = 180) => {
+    const clean = String(text || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!clean) return [];
+    const parts = clean.split(/(?<=[.!?؟۔。])\s+/);
+    const chunks = [];
+    let buf = '';
+    parts.forEach((p) => {
+      if ((buf + ' ' + p).trim().length <= max) {
+        buf = (buf + ' ' + p).trim();
+      } else {
+        if (buf) chunks.push(buf);
+        if (p.length <= max) buf = p;
+        else {
+          for (let i = 0; i < p.length; i += max) chunks.push(p.slice(i, i + max));
+          buf = '';
+        }
+      }
+    });
+    if (buf) chunks.push(buf);
+    return chunks;
+  };
+
+  const init = async () => {
+    if (window.__hubAudioGuideMounted || document.querySelector('[data-hub-audio-root]')) return;
+    window.__hubAudioGuideMounted = true;
+    ensureCss();
+    await ensureScripts();
+
+    const prefs = readPrefs();
+    let lang = prefs.lang || 'ar-fusha';
+    let rate = Number(prefs.rate);
+    if (!Number.isFinite(rate) || rate < SPEED_MIN || rate > SPEED_MAX) rate = 1;
+    let open = false;
+    let state = 'idle'; // idle | playing | paused
+    let queue = [];
+    let queueIndex = 0;
+    let currentUtter = null;
+
+    const root = document.createElement('div');
+    root.setAttribute('data-hub-audio-root', '1');
+    root.innerHTML = `
+      <div class="hub-audio-panel" data-hub-audio-panel hidden>
+        <div class="hub-audio-panel-head">
+          <div>
+            <h3><i class="fas fa-headset"></i> الدليل الصوتي المحوكم</h3>
+            <p>فصحى · لهجات عربية · English · اردو · سرعة · تشغيل / إيقاف مؤقت / إيقاف</p>
+          </div>
+          <button type="button" class="hub-audio-close" data-hub-audio-close aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
+        </div>
+        <div class="hub-audio-grid">
+          <div class="hub-audio-field">
+            <label for="hub-audio-lang">اللغة / اللهجة</label>
+            <select id="hub-audio-lang" data-hub-audio-lang>
+              <optgroup label="العربية">
+                ${LANGS.filter((l) => l.group === 'ar')
+                  .map((l) => `<option value="${l.id}">${l.label}</option>`)
+                  .join('')}
+              </optgroup>
+              <optgroup label="International">
+                ${LANGS.filter((l) => l.group !== 'ar')
+                  .map((l) => `<option value="${l.id}">${l.label}</option>`)
+                  .join('')}
+              </optgroup>
+            </select>
+          </div>
+          <div class="hub-audio-field">
+            <div class="hub-audio-speed-row">
+              <label for="hub-audio-rate">سرعة الصوت</label>
+              <span data-hub-audio-rate-label>1.0×</span>
+            </div>
+            <input id="hub-audio-rate" data-hub-audio-rate type="range" min="${SPEED_MIN}" max="${SPEED_MAX}" step="${SPEED_STEP}" value="1" />
+          </div>
+          <div class="hub-audio-controls" role="group" aria-label="تحكم التشغيل">
+            <button type="button" class="is-play" data-hub-audio-play><i class="fas fa-play"></i> تشغيل</button>
+            <button type="button" class="is-pause" data-hub-audio-pause><i class="fas fa-pause"></i> إيقاف مؤقت</button>
+            <button type="button" class="is-stop" data-hub-audio-stop><i class="fas fa-stop"></i> إيقاف</button>
+          </div>
+        </div>
+        <div class="hub-audio-status" data-hub-audio-status>جاهز لقراءة الصفحة الحالية والأنظمة التابعة.</div>
+        <div class="hub-audio-badge"><i class="fas fa-shield-halved"></i> محوكم · نصوص معتمدة لهوب والأنظمة</div>
+        <div class="hub-audio-preview" data-hub-audio-preview></div>
+      </div>
+      <button type="button" class="hub-audio-fab" data-hub-audio-fab aria-label="الدليل الصوتي" title="الدليل الصوتي المحوكم">
+        <i class="fas fa-headphones"></i>
+      </button>
+    `;
+    document.body.appendChild(root);
+
+    const panel = root.querySelector('[data-hub-audio-panel]');
+    const fab = root.querySelector('[data-hub-audio-fab]');
+    const langSelect = root.querySelector('[data-hub-audio-lang]');
+    const rateInput = root.querySelector('[data-hub-audio-rate]');
+    const rateLabel = root.querySelector('[data-hub-audio-rate-label]');
+    const statusEl = root.querySelector('[data-hub-audio-status]');
+    const previewEl = root.querySelector('[data-hub-audio-preview]');
+
+    langSelect.value = lang;
+    rateInput.value = String(rate);
+    rateLabel.textContent = `${rate.toFixed(1)}×`;
+
+    const setStatus = (msg) => {
+      if (statusEl) statusEl.textContent = msg;
+    };
+
+    const setPlayingUi = (playing) => {
+      fab.classList.toggle('is-playing', playing);
+      document.querySelectorAll('[data-hub-audio-hero]').forEach((el) => el.classList.toggle('is-playing', playing));
+    };
+
+    const buildScript = () => {
+      const governed = window.HubAudioGuideScripts?.resolveScript?.(lang) || '';
+      const live = window.HubAudioGuideScripts?.extractLivePageText?.() || '';
+      const pageKey = window.HubAudioGuideScripts?.pageKeyFromPath?.() || '';
+      let text = governed;
+      if (live && !String(pageKey).startsWith('system:')) {
+        text = `${governed} ${live}`.trim();
+      }
+      return text.replace(/\s+/g, ' ').trim();
+    };
+
+    const refreshPreview = () => {
+      const text = buildScript();
+      if (previewEl) previewEl.textContent = text.slice(0, 700) + (text.length > 700 ? '…' : '');
+      return text;
+    };
+
+    const cancelSpeech = () => {
+      try {
+        window.speechSynthesis?.cancel?.();
+      } catch {
+        /* ignore */
+      }
+      currentUtter = null;
+      queue = [];
+      queueIndex = 0;
+      state = 'idle';
+      setPlayingUi(false);
+    };
+
+    const speakNext = () => {
+      if (!window.speechSynthesis) {
+        setStatus('المتصفح لا يدعم القراءة الصوتية. جرّب Chrome أو Edge.');
+        state = 'idle';
+        setPlayingUi(false);
+        return;
+      }
+      if (queueIndex >= queue.length) {
+        state = 'idle';
+        setPlayingUi(false);
+        setStatus('انتهى الدليل الصوتي لهذه الصفحة.');
+        return;
+      }
+      const meta = langMeta(lang);
+      const utter = new SpeechSynthesisUtterance(queue[queueIndex]);
+      utter.lang = meta.locale;
+      utter.rate = rate;
+      utter.pitch = 1;
+      const voice = pickVoice(meta.locale);
+      if (voice) utter.voice = voice;
+      utter.onend = () => {
+        queueIndex += 1;
+        if (state === 'playing') speakNext();
+      };
+      utter.onerror = () => {
+        queueIndex += 1;
+        if (state === 'playing') speakNext();
+      };
+      currentUtter = utter;
+      state = 'playing';
+      setPlayingUi(true);
+      setStatus(`تشغيل… (${queueIndex + 1}/${queue.length}) · ${meta.label} · ${rate.toFixed(1)}×`);
+      window.speechSynthesis.speak(utter);
+    };
+
+    const play = () => {
+      if (!window.speechSynthesis) {
+        setStatus('المتصفح لا يدعم Web Speech API.');
+        return;
+      }
+      if (state === 'paused') {
+        window.speechSynthesis.resume();
+        state = 'playing';
+        setPlayingUi(true);
+        setStatus('استئناف التشغيل…');
+        return;
+      }
+      cancelSpeech();
+      const text = refreshPreview();
+      if (!text) {
+        setStatus('لا يوجد نص معتمد لهذه الصفحة.');
+        return;
+      }
+      queue = chunkText(text);
+      queueIndex = 0;
+      state = 'playing';
+      // voices may load async
+      const start = () => speakNext();
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices.length) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.onvoiceschanged = null;
+          start();
+        };
+        // fallback kick
+        setTimeout(start, 250);
+      } else {
+        start();
+      }
+      writePrefs({ lang, rate });
+    };
+
+    const pause = () => {
+      if (state !== 'playing') return;
+      try {
+        window.speechSynthesis.pause();
+        state = 'paused';
+        setPlayingUi(false);
+        setStatus('إيقاف مؤقت.');
+      } catch {
+        setStatus('تعذّر الإيقاف المؤقت في هذا المتصفح.');
+      }
+    };
+
+    const stop = () => {
+      cancelSpeech();
+      setStatus('تم الإيقاف.');
+    };
+
+    const setOpen = (next) => {
+      open = next;
+      panel.hidden = !open;
+      panel.classList.toggle('is-open', open);
+      if (open) refreshPreview();
+    };
+
+    const mountHeroIcon = () => {
+      const hero =
+        document.querySelector('section.hero') ||
+        document.querySelector('.hero') ||
+        document.querySelector('[aria-label*="هيرو"]');
+      if (!hero || hero.querySelector('[data-hub-audio-hero]')) return;
+      const style = window.getComputedStyle(hero);
+      if (style.position === 'static') hero.style.position = 'relative';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'hub-audio-hero-btn';
+      btn.setAttribute('data-hub-audio-hero', '1');
+      btn.setAttribute('aria-label', 'الدليل الصوتي المحوكم لنايوش هوب');
+      btn.title = 'الدليل الصوتي المحوكم';
+      btn.innerHTML = '<i class="fas fa-headphones" aria-hidden="true"></i><span>الدليل الصوتي</span>';
+      btn.addEventListener('click', () => {
+        setOpen(true);
+        play();
+      });
+      hero.appendChild(btn);
+    };
+
+    fab.addEventListener('click', () => setOpen(!open));
+    root.querySelector('[data-hub-audio-close]')?.addEventListener('click', () => setOpen(false));
+    root.querySelector('[data-hub-audio-play]')?.addEventListener('click', play);
+    root.querySelector('[data-hub-audio-pause]')?.addEventListener('click', pause);
+    root.querySelector('[data-hub-audio-stop]')?.addEventListener('click', stop);
+
+    langSelect.addEventListener('change', () => {
+      lang = langSelect.value;
+      writePrefs({ lang, rate });
+      refreshPreview();
+      if (state === 'playing' || state === 'paused') {
+        cancelSpeech();
+        play();
+      }
+    });
+
+    rateInput.addEventListener('input', () => {
+      rate = Number(rateInput.value) || 1;
+      rateLabel.textContent = `${rate.toFixed(1)}×`;
+      writePrefs({ lang, rate });
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && open) setOpen(false);
+    });
+
+    mountHeroIcon();
+    refreshPreview();
+    setStatus('جاهز. اختَر اللغة واضغط تشغيل لقراءة هذه الصفحة.');
+
+    window.HubAudioGuide = {
+      open: () => setOpen(true),
+      close: () => setOpen(false),
+      play,
+      pause,
+      stop,
+      setLang: (id) => {
+        if (!LANGS.some((l) => l.id === id)) return;
+        lang = id;
+        langSelect.value = id;
+        writePrefs({ lang, rate });
+        refreshPreview();
+      },
+      setRate: (value) => {
+        const next = Math.min(SPEED_MAX, Math.max(SPEED_MIN, Number(value) || 1));
+        rate = next;
+        rateInput.value = String(next);
+        rateLabel.textContent = `${next.toFixed(1)}×`;
+        writePrefs({ lang, rate });
+      },
+      LANGS,
+    };
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      init().catch(() => {});
+    });
+  } else {
+    init().catch(() => {});
+  }
+})();
