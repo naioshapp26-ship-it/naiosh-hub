@@ -1,0 +1,54 @@
+/*
+ * Homepage (P-10): keep the announcement banner and the top menu (H-01)
+ * pinned while the hero and the rest of the page scroll under them,
+ * and run the banner text from left to right.
+ * Loaded last on index.html so it wins over styles.css / hub-theme.css.
+ */
+
+/* overflow-x: hidden on html + body turned body into its own scroll box on
+   desktop, which stopped position: sticky from working. clip keeps the
+   horizontal cut without creating a scroll box. */
+html:has(body.homepage),
+body.homepage {
+  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+body.homepage .announcement-bar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 72 !important;
+}
+
+body.homepage .top-nav:not(.is-mobile-nav-open) {
+  position: sticky !important;
+  top: var(--announcement-bar-height, 44px) !important;
+  z-index: 71 !important;
+}
+
+/* Banner text: enters from the left edge and leaves on the right */
+body.homepage .announcement-track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: auto;
+  animation: homepageAnnouncementLTR var(--announcement-speed, 28s) linear infinite;
+}
+
+@keyframes homepageAnnouncementLTR {
+  from {
+    transform: translate(-100%, -50%);
+  }
+  to {
+    transform: translate(100vw, -50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.homepage .announcement-track {
+    animation: none;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
