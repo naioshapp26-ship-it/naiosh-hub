@@ -1,0 +1,340 @@
+/*
+ * Naiosh Hub — split auth layout (login.html P-01, create-account.html P-02).
+ * Form pane + brand pane on a dark navy card with gold actions.
+ * The form markup keeps its Tailwind classes and IDs (used by login.js and
+ * hub-create-account.js); the rules below restyle them inside .auth-split only.
+ */
+:root {
+  --auth-bg: #070b1c;
+  --auth-card: #0e1430;
+  --auth-pane: #111838;
+  --auth-brand-a: #0c1236;
+  --auth-brand-b: #1b237e;
+  --auth-input: #1a2257;
+  --auth-input-border: #2c3778;
+  --auth-text: #f4f6ff;
+  --auth-muted: #a9b3d9;
+  --auth-gold-a: #f0d27a;
+  --auth-gold-b: #d4ac3a;
+  --auth-gold-text: #1a1406;
+  --auth-check: #34d399;
+}
+
+html:has(body.auth-split-body) {
+  background: var(--auth-bg);
+}
+
+body.auth-split-body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: radial-gradient(1200px 600px at 80% 0%, #141c4a 0%, var(--auth-bg) 60%) fixed;
+  font-family: 'Cairo', sans-serif;
+  color: var(--auth-text);
+}
+
+.auth-split {
+  width: 100%;
+  max-width: 980px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 22px;
+  overflow: hidden;
+  background: var(--auth-card);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Brand pane (right side in RTL) ---------- */
+.auth-brand-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: 48px 44px;
+  background: linear-gradient(160deg, var(--auth-brand-a) 0%, var(--auth-brand-b) 100%);
+}
+
+.auth-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-decoration: none;
+  color: #fff;
+}
+
+.auth-brand-logo img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  border-radius: 16px;
+  background: #000;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+
+.auth-brand-word {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.auth-brand-word strong {
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  direction: ltr;
+}
+
+.auth-brand-word strong span {
+  color: var(--auth-gold-a);
+}
+
+.auth-brand-word small {
+  margin-top: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--auth-muted);
+}
+
+.auth-brand-title {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.auth-brand-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.auth-brand-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #dfe5ff;
+}
+
+.auth-brand-list i {
+  color: var(--auth-check);
+  font-size: 14px;
+}
+
+/* ---------- Form pane (left side in RTL) ---------- */
+.auth-form-pane {
+  padding: 40px 40px 32px;
+  background: var(--auth-pane);
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+}
+
+.auth-title {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.auth-subtitle {
+  margin: 6px 0 22px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--auth-muted);
+}
+
+.auth-split label,
+.auth-split summary {
+  color: var(--auth-text) !important;
+  font-weight: 700 !important;
+}
+
+.auth-split input[type='email'],
+.auth-split input[type='password'],
+.auth-split input[type='text'],
+.auth-split input[type='tel'],
+.auth-split select {
+  background: var(--auth-input) !important;
+  border: 1px solid var(--auth-input-border) !important;
+  color: #fff !important;
+  border-radius: 12px !important;
+  min-height: 48px;
+}
+
+.auth-split input::placeholder {
+  color: #7f8bbd !important;
+}
+
+.auth-split input:focus,
+.auth-split select:focus {
+  outline: none !important;
+  border-color: var(--auth-gold-b) !important;
+  box-shadow: 0 0 0 3px rgba(212, 172, 58, 0.25) !important;
+}
+
+.auth-split .text-gray-400 {
+  color: #7f8bbd !important;
+}
+
+.auth-split .text-gray-500,
+.auth-split .text-gray-600,
+.auth-split .text-gray-700 {
+  color: var(--auth-muted) !important;
+}
+
+.auth-split .text-black,
+.auth-split .text-gray-800 {
+  color: var(--auth-text) !important;
+}
+
+.auth-split a.text-primary,
+.auth-split .text-primary {
+  color: var(--auth-gold-a) !important;
+}
+
+.auth-split input[type='checkbox'] {
+  accent-color: var(--auth-gold-b);
+}
+
+.auth-split details {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: var(--auth-input-border) !important;
+}
+
+/* Gold primary action (login / create account submit) */
+.auth-split button[type='submit'] {
+  min-height: 52px;
+  border-radius: 12px !important;
+  background: linear-gradient(90deg, var(--auth-gold-a), var(--auth-gold-b)) !important;
+  color: var(--auth-gold-text) !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  box-shadow: 0 10px 24px rgba(212, 172, 58, 0.25) !important;
+}
+
+.auth-split button[type='submit']:hover {
+  filter: brightness(1.05);
+}
+
+.auth-split .loading-spinner {
+  border-color: rgba(26, 20, 6, 0.25);
+  border-top-color: var(--auth-gold-text);
+}
+
+/* Secondary boxes under the form */
+.auth-box {
+  margin-top: 16px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--auth-input-border);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.auth-box h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.auth-box p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--auth-muted);
+}
+
+.auth-box p a {
+  color: var(--auth-gold-a);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.auth-outline-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid var(--auth-gold-b);
+  color: var(--auth-gold-a);
+  font-weight: 900;
+  font-size: 15px;
+  text-decoration: none;
+  transition: background 0.2s;
+}
+
+.auth-outline-btn:hover {
+  background: rgba(212, 172, 58, 0.1);
+}
+
+.auth-ghost-btn {
+  display: flex;
+  width: max-content;
+  margin: 18px auto 0;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--auth-input-border);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.auth-ghost-btn:hover {
+  border-color: var(--auth-gold-b);
+}
+
+.auth-footnote {
+  margin: 14px 0 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--auth-muted);
+}
+
+.auth-footnote a {
+  color: var(--auth-gold-a);
+  font-weight: 900;
+  text-decoration: none;
+}
+
+/* Alerts set by login.js / hub-create-account.js keep working; soften them on dark */
+.auth-split #alertMessage.bg-black {
+  background: #0b0f26 !important;
+  border-color: var(--auth-input-border) !important;
+}
+
+@media (max-width: 860px) {
+  .auth-split {
+    grid-template-columns: 1fr;
+  }
+  .auth-brand-pane {
+    padding: 28px 24px;
+    gap: 14px;
+  }
+  .auth-brand-title {
+    font-size: 24px;
+  }
+  .auth-brand-logo img {
+    width: 56px;
+    height: 56px;
+  }
+  .auth-brand-word strong {
+    font-size: 22px;
+  }
+  .auth-form-pane {
+    padding: 28px 22px;
+    max-height: none;
+  }
+}

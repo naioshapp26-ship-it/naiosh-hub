@@ -90,36 +90,32 @@
     .pw-meter { height: 6px; border-radius: 999px; background: #e5e7eb; overflow: hidden; }
     .pw-meter-fill { height: 100%; width: 0; border-radius: 999px; transition: width .25s ease, background-color .25s ease; }
   </style>
+  <link rel="stylesheet" href="css/hub-auth-split.css?v=1" />
   <link rel="stylesheet" href="css/dark-mode.css?v=theme3" />
   <link rel="stylesheet" href="css/hub-theme-modes.css?v=theme3" />
 </head>
-<body class="bg-white flex items-center justify-center min-h-screen p-4">
-  <div class="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-    <div class="absolute -top-[20%] -right-[10%] w-[50%] h-[50%] rounded-full bg-primary/5 blur-3xl"></div>
-    <div class="absolute top-[40%] -left-[10%] w-[40%] h-[40%] rounded-full bg-black/5 blur-3xl"></div>
-  </div>
+<body class="auth-split-body">
+  <main class="auth-split">
+    <aside class="auth-brand-pane" aria-label="نايوش هوب">
+      <a class="auth-brand-logo" href="index.html" aria-label="نايوش هوب — الصفحة الرئيسية">
+        <img src="assets/hub-icon-512.png?v=official1" alt="شعار نايوش هوب" />
+        <span class="auth-brand-word">
+          <strong>NAIOSH <span>HUB 360</span></strong>
+          <small>منصة التشغيل المركزية لإمبراطورية نايوش</small>
+        </span>
+      </a>
+      <h2 class="auth-brand-title">انضم إلى نايوش هوب</h2>
+      <ul class="auth-brand-list">
+        <li><i class="fa-solid fa-check"></i> حساب عميل وملف شخصي 360 فور التسجيل</li>
+        <li><i class="fa-solid fa-check"></i> تابع طلباتك وحجوزاتك من مركز العميل</li>
+        <li><i class="fa-solid fa-check"></i> دليل صوتي ووضع ليلي ونهاري</li>
+      </ul>
+    </aside>
 
-  <div class="max-w-lg w-full bg-white rounded-2xl shadow-xl overflow-hidden z-10 relative border border-gray-100">
-    <div class="bg-primary p-6 text-center relative overflow-hidden">
-      <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMiIgY3k9IjIiIHI9IjIiIGZpbGw9InJnYmEoMjU1LDI1NSwyNTUsMC4xKSIvPjwvc3ZnPg==')] opacity-30"></div>
-      <div class="relative z-10">
-        <div class="login-logo-wrap">
-          <img src="assets/logo-hub.jpeg?v=official1" alt="شعار نايوش هوب" class="login-logo" />
-        </div>
-        <div class="text-white text-3xl md:text-4xl font-extrabold tracking-wide">NAIOSH <span>HUB</span></div>
-        <p class="text-white/90 text-sm mt-1 font-bold tracking-widest">360 · إمبراطوري</p>
-        <p class="text-white/80 text-sm mt-2">إنشاء حساب عميل جديد</p>
-      </div>
-    </div>
-
-    <div class="p-6 sm:p-8">
-      <div class="mb-6 text-center">
-        <h1 class="text-xl font-extrabold text-black">أنشئ حسابك</h1>
-        <p class="text-sm text-gray-600 mt-1">انضم إلى نايوش هوب وابدأ مباشرة</p>
-      </div>
-
+    <section class="auth-form-pane">
+      <h1 class="auth-title">إنشاء حساب جديد</h1>
+      <p class="auth-subtitle">انضم إلى نايوش هوب وابدأ مباشرة. الحقول المعلّمة بـ * مطلوبة.</p>
       <div id="alertMessage" class="hidden mb-6 p-4 rounded-lg text-sm font-medium transition-all duration-300 border" role="alert" aria-live="polite"></div>
-
       <div id="successPanel" class="hidden text-center py-6 space-y-3">
         <div class="mx-auto w-16 h-16 rounded-full bg-green-50 text-green-600 flex items-center justify-center text-2xl">
           <i class="fa-solid fa-check"></i>
@@ -137,7 +133,6 @@
         </div>
         <p class="text-xs text-gray-500 font-semibold">لا تحتاج لوحة الإدارة — ملفك يظهر لك مباشرة بعد الدخول.</p>
       </div>
-
       <form id="createAccountForm" class="space-y-4" novalidate>
         <div>
           <label for="fullName" class="block text-sm font-semibold text-black mb-2">الاسم الكامل <span class="text-primary">*</span></label>
@@ -244,29 +239,22 @@
         </button>
       </form>
 
-      <div class="mt-6 text-center text-sm text-gray-600">
-        لديك حساب بالفعل؟
-        <a href="login.html?switch=1&from=create-account" class="font-bold text-primary hover:text-primary-dark transition-colors">تسجيل الدخول</a>
-      </div>
-
-      <div class="mt-4 text-center text-xs text-gray-500">
-        هل تريد تسجيل منصة؟
-        <a href="register.html" class="font-semibold text-gray-700 hover:text-primary">سجل معنا كصاحب منصة</a>
-      </div>
-
-      <div class="mt-6 flex items-center justify-center gap-3 text-base font-extrabold text-black">
-        <img src="assets/hub-icon-192.png?v=official1" alt="شعار نايوش هوب" class="w-12 h-12 object-contain drop-shadow-sm rounded" />
-        <span>NAIOSH HUB <span class="text-primary">360</span></span>
-      </div>
-
-      <div class="mt-4 text-center">
-        <a href="index.html" class="text-sm text-gray-500 hover:text-primary transition-colors">
-          <i class="fa-solid fa-home ml-1"></i> العودة للرئيسية
+      <div class="auth-box">
+        <a href="login.html?switch=1&from=create-account" class="auth-outline-btn">
+          لديك حساب؟ تسجيل الدخول
+          <i class="fa-solid fa-right-to-bracket"></i>
         </a>
       </div>
-    </div>
-  </div>
 
+      <div class="auth-box">
+        <h3>تسجيل منصة تشغيلية</h3>
+        <p>تريد تسجيل منصة؟ <a href="register.html">سجل معنا كصاحب منصة</a>.</p>
+      </div>
+
+      <a href="index.html" class="auth-ghost-btn"><i class="fa-solid fa-house"></i> أو تصفّح كزائر</a>
+      <p class="auth-footnote">تبحث عن خطة؟ <a href="packages.html">اطلع على الباقات</a></p>
+    </section>
+  </main>
   <script src="js/hub-i18n.js?v=ar13"></script>
   <script src="js/hub-i18n-display.js?v=ar13"></script>
   <script src="js/hub-auth.js?v=auth9"></script>
