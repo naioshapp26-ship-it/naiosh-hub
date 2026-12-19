@@ -1,0 +1,100 @@
+/*
+ * Site header (C-01): announcement banner + top menu (H-01), pinned on every
+ * page that has header.top-nav, so they stay visible while the hero and the
+ * page scroll under them. The banner text runs from left to right.
+ * Loaded last on each page so it wins over styles.css / hub-theme.css.
+ */
+:root {
+  --hub-banner-h: 44px;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --hub-banner-h: 40px;
+  }
+}
+
+/* overflow-x: hidden on html + body turns body into its own scroll box on
+   desktop, which stops position: sticky. clip keeps the horizontal cut
+   without creating a scroll box. */
+html,
+body {
+  overflow-x: clip !important;
+}
+
+body.homepage {
+  padding-top: 0 !important;
+}
+
+html body #announcement-bar.announcement-bar {
+  position: sticky !important;
+  top: 0 !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 900 !important;
+  height: var(--hub-banner-h) !important;
+  min-height: var(--hub-banner-h) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background-color: #1a0208;
+  background-image: linear-gradient(90deg, rgba(28, 2, 10, 0.96) 0%, rgba(118, 16, 26, 0.94) 50%, rgba(28, 2, 10, 0.96) 100%);
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+html body #announcement-bar .announcement-track {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: auto;
+  white-space: nowrap;
+  font-family: 'Cairo', 'Tajawal', sans-serif;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #fff;
+  will-change: transform;
+  animation: hubBannerLTR 28s linear infinite;
+}
+
+html body #announcement-bar:hover .announcement-track {
+  animation-play-state: paused;
+}
+
+@keyframes hubBannerLTR {
+  from {
+    transform: translate(-100%, -50%);
+  }
+  to {
+    transform: translate(100vw, -50%);
+  }
+}
+
+html body header.top-nav:not(.is-mobile-nav-open) {
+  position: sticky !important;
+  top: var(--hub-banner-h) !important;
+  z-index: 899 !important;
+  margin-top: 0 !important;
+}
+
+@media (max-width: 900px) {
+  html body #announcement-bar .announcement-track {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body #announcement-bar .announcement-track {
+    animation: none;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+}
+
+/* Back button (C-11): sit under the pinned banner + menu instead of over them */
+html body:has(.top-nav) .hub-back-button:not(.hub-back-button--inline) {
+  top: calc(var(--hub-banner-h) + var(--hub-nav-h, 72px) + 8px) !important;
+}

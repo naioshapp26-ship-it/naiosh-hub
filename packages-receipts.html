@@ -38,8 +38,14 @@
     table.rcpt-table th, table.rcpt-table td { border-bottom: 1px solid rgba(0,0,0,.08); padding: .55rem .35rem; text-align: right; }
     .rcpt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 1rem 0; }
   </style>
+  <link rel="stylesheet" href="css/hub-site-header.css?v=1" />
 </head>
 <body class="homepage pkg-page">
+  <div class="announcement-bar" id="announcement-bar" role="status" aria-live="polite">
+    <div class="announcement-track" id="announcement-track">
+      نايوش هوب 360 | الوضوح · القياس · السيطرة التشغيلية | المنصة التشغيلية
+    </div>
+  </div>
   <header class="top-nav">
     <div class="container inner">
       <div class="nav-main">
@@ -173,7 +179,7 @@
       });
     })();
   </script>
-  <script src="js/hub-global-back.js" defer></script>
+  <script src="js/hub-global-back.js?v=2" defer></script>
   <script src="js/hub-audio-guide-scripts.js?v=1" defer></script>
   <script src="js/hub-audio-guide.js?v=3" defer></script>
   <script src="js/hub-ref-ids.js?v=1" defer></script>
