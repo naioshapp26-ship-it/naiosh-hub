@@ -65,6 +65,17 @@
     if (inline) button.classList.add('hub-back-button--inline');
     if (prepend) host.prepend(button);
     else host.appendChild(button);
+
+    // Keep the floating button under the pinned top menu (css/hub-site-header.css)
+    const nav = document.querySelector('header.top-nav');
+    if (!inline && nav) {
+      const syncNavHeight = () => {
+        document.documentElement.style.setProperty('--hub-nav-h', `${Math.round(nav.getBoundingClientRect().height)}px`);
+      };
+      syncNavHeight();
+      window.addEventListener('resize', syncNavHeight);
+      if (window.ResizeObserver) new ResizeObserver(syncNavHeight).observe(nav);
+    }
   };
 
   const loadProjectContext = () => {
