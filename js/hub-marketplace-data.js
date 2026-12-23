@@ -70,6 +70,7 @@
     sovereign('NOPS', 'العمليات التشغيلية', 'fa-gears', 'تشغيل'),
     sovereign('NIS', 'التكامل والربط', 'fa-network-wired', 'نواة'),
     sovereign('NGS', 'الحوكمة والرقابة', 'fa-scale-balanced', 'حوكمة'),
+    sys('PROMPTS', 'مكتبة البرومبتات — قوالب المهن والمهارات والمساعد الذكي', 'fa-wand-magic-sparkles'),
     sys('LAW', 'نايوش لو — النظام القانوني', 'fa-gavel'),
     sys('NAIS', 'نايس — ذكاء التشغيل', 'fa-chart-line'),
     sys('FIT', 'نايوش فيت — الصحة واللياقة', 'fa-dumbbell'),
