@@ -5,6 +5,7 @@ node_modules/
 .idea/
 .vscode/
 data/hub-runtime.json
+data/prompt-library-store.json
 
 data/
 

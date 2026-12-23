@@ -918,3 +918,9 @@ body.hus-page-body {
     border-radius: 16px;
   }
 }
+
+/* مكتبة البرومبتات تحت محرك البحث الشامل */
+.hus-pl{margin:14px 0 18px;border-radius:18px;overflow:hidden;border:1px solid rgba(125,102,56,.35);background:#141111}
+.hus-pl-frame{display:block;width:100%;height:900px;border:0;background:transparent}
+.hus-pl-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1f6f4a;color:#fff;padding:10px 18px;border-radius:12px;font:600 14px Cairo,sans-serif;opacity:0;pointer-events:none;transition:.25s;z-index:9999}
+.hus-pl-toast.is-on{opacity:1;transform:translate(-50%,0)}

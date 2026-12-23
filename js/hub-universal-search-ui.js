@@ -18,6 +18,45 @@
   const pageRoot = () => document.querySelector('[data-hus-page]');
   const isSearchPage = () => !!pageRoot();
 
+  /* مكتبة البرومبتات (قوالب المهن والمهارات والمساعد) — تحت محرك البحث الشامل مباشرة */
+  const promptLibraryMarkup = () => {
+    const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+    return `
+    <section class="hus-pl" aria-label="مكتبة البرومبتات وقوالب المهن والمهارات">
+      <iframe class="hus-pl-frame" data-hus-pl-frame title="مكتبة البرومبتات وقوالب المهن والمهارات والمساعد الذكي"
+        src="prompt-library.html?embed=1&amp;theme=${theme}"></iframe>
+    </section>`;
+  };
+
+  const plToast = (text) => {
+    let el = document.querySelector('[data-hus-pl-toast]');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'hus-pl-toast';
+      el.setAttribute('data-hus-pl-toast', '');
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    el.classList.add('is-on');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('is-on'), 2200);
+  };
+
+  window.addEventListener('message', (ev) => {
+    if (ev.origin !== location.origin || !ev.data || ev.data.source !== 'naiosh-pl') return;
+    const frame = document.querySelector('[data-hus-pl-frame]');
+    if (!frame || ev.source !== frame.contentWindow) return;
+    if (ev.data.type === 'height' && Number(ev.data.h) > 0) {
+      frame.style.height = `${Math.min(Math.max(Number(ev.data.h), 320), 20000)}px`;
+    } else if (ev.data.type === 'toast' && ev.data.text) {
+      plToast(String(ev.data.text).slice(0, 200));
+    } else if (ev.data.type === 'nav') {
+      const top = frame.getBoundingClientRect().top;
+      if (top < 0) window.scrollBy({ top: top - 12, behavior: 'smooth' });
+    }
+  });
+
   const shellMarkup = ({ pageMode }) => `
     <header class="hus-head">
       <div>
@@ -30,6 +69,7 @@
           : `<button type="button" class="hus-close" data-hus-close aria-label="إغلاق"><i class="fas fa-xmark"></i></button>`
       }
     </header>
+    ${pageMode ? promptLibraryMarkup() : ''}
     <div class="hus-stats" data-hus-stats></div>
     <div class="hus-toolbar">
       <p class="hus-ask-label"><i class="fas fa-comments"></i> ماذا تبحث اليوم؟</p>
