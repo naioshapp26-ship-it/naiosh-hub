@@ -54,13 +54,6 @@
       openInNewTab: true,
       label: 'نايوش (مباشر)',
     },
-    /** مكتبة البرومبتات — قوالب المهن والمهارات والمساعد الذكي (داخل هوب نفسه) */
-    PROMPTS: {
-      url: '/prompt-library.html',
-      domain: 'www.naioshhub.com',
-      openInNewTab: false,
-      label: 'مكتبة البرومبتات (مباشر)',
-    },
     /** نظام تحليل البيانات المستقل — NAIOSH Intelligence */
     ANALYSIS: {
       url: 'https://www.naioshai.com/',
