@@ -22,6 +22,10 @@
   const promptLibraryMarkup = () => {
     const theme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
     return `
+    <div class="hus-pl-bar">
+      <strong><i class="fas fa-wand-magic-sparkles"></i> مكتبة البرومبتات · قوالب المهن والمهارات · المساعد الذكي</strong>
+      <span><a href="prompt-library.html" target="_blank" rel="noopener">فتح في صفحة كاملة</a><a href="apps.html#prompts">في قائمة الأنظمة</a></span>
+    </div>
     <section class="hus-pl" aria-label="مكتبة البرومبتات وقوالب المهن والمهارات">
       <iframe class="hus-pl-frame" data-hus-pl-frame title="مكتبة البرومبتات وقوالب المهن والمهارات والمساعد الذكي"
         src="prompt-library.html?embed=1&amp;theme=${theme}"></iframe>
