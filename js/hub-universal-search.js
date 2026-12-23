@@ -310,6 +310,24 @@
       keywords: 'سجل معنا تسجيل منصة فرع حاضنة دومين موافقة سوبر أدمن صاحب المنصة',
     });
 
+    if (!items.some((x) => x.id === 'sys-PROMPTS')) {
+      items.push({
+        id: 'sys-PROMPTS',
+        type: 'system',
+        typeAr: 'نظام',
+        icon: 'fa-wand-magic-sparkles',
+        title: 'مكتبة البرومبتات — قوالب المهن والمهارات والمساعد الذكي',
+        subtitle: 'أنظمة نايوش',
+        meta: 'PROMPTS',
+        href: 'prompt-library.html',
+        source: 'systems',
+        sourceLabel: 'الأنظمة',
+        originHref: 'prompt-library.html',
+        keywords:
+          'مكتبة البرومبتات برومبت برومبتات بروميت هندسة البرومبتات prompt prompts قوالب المهن قوالب المهارات مهارات مهن المساعد الذكي ذكاء اصطناعي نظام PROMPTS',
+      });
+    }
+
     items.push({
       id: 'hub-systems-instructions',
       type: 'content',
