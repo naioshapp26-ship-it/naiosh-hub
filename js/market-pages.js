@@ -48,7 +48,13 @@
   const metaLine = (item) => (window.HubActions?.metaCardLine ? window.HubActions.metaCardLine(item) : '');
 
   const renderApps = () => {
-    const apps = store?.get?.().empire?.apps || data.APPS.map((a) => ({ ...a, id: a.code }));
+    const stored = store?.get?.().empire?.apps;
+    const apps = stored ? [...stored] : data.APPS.map((a) => ({ ...a, id: a.code }));
+    // أنظمة أُضيفت للكتالوج بعد حفظ قائمة المستخدم (مثل مكتبة البرومبتات) تظهر أيضًا
+    if (stored && Array.isArray(data.APPS)) {
+      const have = new Set(stored.map((a) => a.code));
+      data.APPS.filter((a) => a.kind === 'system' && !have.has(a.code)).forEach((a) => apps.push({ ...a, id: a.code }));
+    }
     const root = document.getElementById('market-grid');
     const tabs = document.getElementById('market-tabs');
     if (!root) return;
