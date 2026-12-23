@@ -36,7 +36,6 @@ const hubTasks = require('./lib/hub-tasks');
 const hubEvents = require('./lib/hub-events');
 const hubArticles = require('./lib/hub-articles');
 const hubHigherApprovals = require('./lib/hub-higher-approvals');
-const promptLibrary = require('./lib/hub-prompt-library');
 
 const PORT = Number(process.env.PORT) > 0 ? Number(process.env.PORT) : 8080;
 const HOST = '0.0.0.0';
@@ -2418,11 +2417,6 @@ const server = http.createServer(async (req, res) => {
       },
       message: 'Sector details are served from HubSectorLibrary configuration packages in the Hub client.',
     });
-    return;
-  }
-
-  if (pathname.startsWith('/api/pl/')) {
-    await promptLibrary.handle(req, res, { pathname, url: new URL(req.url, 'http://local'), sendJson, readBody });
     return;
   }
 

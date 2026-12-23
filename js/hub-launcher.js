@@ -55,13 +55,6 @@
         openInNewTab: true,
         label: 'نايوش (مباشر)',
       },
-      /** مكتبة البرومبتات — قوالب المهن والمهارات والمساعد الذكي (داخل هوب نفسه) */
-      PROMPTS: {
-        url: '/prompt-library.html',
-        domain: 'www.naioshhub.com',
-        openInNewTab: false,
-        label: 'مكتبة البرومبتات (مباشر)',
-      },
     };
     window.HubLiveSystems = {
       LIVE,
@@ -79,7 +72,6 @@
     ACADEMY: { nameAr: 'أكاديمية نايوش (ACADEMY)', icon: 'fa-chalkboard-user', domain: 'betacdmy-production.up.railway.app', color: '#7c2d12' },
     SMARTX: { nameAr: 'منصة الفيديو سمارتكس (SMARTX)', icon: 'fa-video', domain: 'smrttx.com', color: '#1d4ed8' },
     EDUSMARTX: { nameAr: 'التعلّم عبر سمارتكس (EDUSMARTX)', icon: 'fa-graduation-cap', domain: 'edusmrttx.com', color: '#7c3aed' },
-    PROMPTS: { nameAr: 'مكتبة البرومبتات (PROMPTS)', icon: 'fa-wand-magic-sparkles', domain: 'www.naioshhub.com', color: '#7f1d1d' },
     EDUNAIOSH: { nameAr: 'منصة التعلّم نايوش (EDUNAIOSH)', icon: 'fa-book-open-reader', domain: 'edunaiosh.com', color: '#b91c1c' },
     LMS: { nameAr: 'نظام إدارة التعلّم (LMS)', icon: 'fa-laptop-code', domain: 'edunaiosh.com', color: '#1d4ed8' },
     CRM: { nameAr: 'إدارة علاقات العملاء (CRM)', icon: 'fa-handshake', domain: 'naioshhub360.com', color: '#854d0e' },
