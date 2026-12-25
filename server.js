@@ -59,6 +59,7 @@ const MIME = {
   '.webm': 'video/webm',
   '.mov': 'video/quicktime',
   '.m4v': 'video/x-m4v',
+  '.mp3': 'audio/mpeg',
   '.pdf': 'application/pdf',
 };
 
@@ -227,6 +228,24 @@ function serveStatic(req, res) {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': cacheControlFor(ext),
     };
+    // Safari لا يشغّل الصوت إلا إذا دعم الخادم طلبات Range
+    if (ext === '.mp3') {
+      headers['Accept-Ranges'] = 'bytes';
+      const m = /^bytes=(\d*)-(\d*)$/.exec(String(req.headers.range || ''));
+      if (m && (m[1] || m[2])) {
+        const start = m[1] ? Number(m[1]) : Math.max(0, stat.size - Number(m[2]));
+        const end = m[1] && m[2] ? Math.min(Number(m[2]), stat.size - 1) : stat.size - 1;
+        if (start > end) return send(res, 416, '', { 'Content-Range': `bytes */${stat.size}` });
+        res.writeHead(206, {
+          ...headers,
+          'Content-Range': `bytes ${start}-${end}/${stat.size}`,
+          'Content-Length': String(end - start + 1),
+        });
+        pipeline(fs.createReadStream(filePath, { start, end }), res, () => {});
+        return;
+      }
+      headers['Content-Length'] = String(stat.size);
+    }
     streamFile(filePath, res, headers, useGzip);
   });
 }

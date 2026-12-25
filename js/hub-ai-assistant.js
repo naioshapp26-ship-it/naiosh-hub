@@ -342,7 +342,7 @@
     scripts.defer = true;
     scripts.setAttribute('data-hub-audio-scripts', '1');
     const main = document.createElement('script');
-    main.src = `${prefix}js/hub-audio-guide.js?v=3`;
+    main.src = `${prefix}js/hub-audio-guide.js?v=4`;
     main.defer = true;
     main.setAttribute('data-hub-audio-guide', '1');
     document.head.appendChild(scripts);

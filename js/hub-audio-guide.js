@@ -77,6 +77,20 @@
       document.head.appendChild(s);
     });
 
+  /** وحدة صوت نايوش: تشغّل التسجيل بصوته إن وُجد، وإلا يبقى نطق المتصفح */
+  const ensureVoiceEngine = () =>
+    new Promise((resolve) => {
+      if (window.NaioshVoice) {
+        resolve();
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = `${ASSET_PREFIX}naiosh-voice/naiosh-voice-engine.js?v=1`;
+      s.onload = () => resolve();
+      s.onerror = () => resolve();
+      document.head.appendChild(s);
+    });
+
   const langMeta = (id) => LANGS.find((l) => l.id === id) || LANGS[0];
 
   const FEMALE_HINTS =
@@ -148,7 +162,7 @@
     if (window.__hubAudioGuideMounted || document.querySelector('[data-hub-audio-root]')) return;
     window.__hubAudioGuideMounted = true;
     ensureCss();
-    await ensureScripts();
+    await Promise.all([ensureScripts(), ensureVoiceEngine()]);
 
     const prefs = readPrefs();
     let lang = prefs.lang || 'ar-fusha';
@@ -288,11 +302,20 @@
       const governed = window.HubAudioGuideScripts?.resolveScript?.(lang) || '';
       const live = window.HubAudioGuideScripts?.extractLivePageText?.() || '';
       const pageKey = window.HubAudioGuideScripts?.pageKeyFromPath?.() || '';
+      // عند وجود تسجيل بصوت نايوش نكتفي بالنص المعتمد حتى لا يختلط بصوت المتصفح
+      if (window.NaioshVoice?.has(governed)) return window.NaioshVoice.normalize(governed);
       let text = governed;
       if (live && !String(pageKey).startsWith('system:')) {
         text = `${governed} ${live}`.trim();
       }
       return text.replace(/\s+/g, ' ').trim();
+    };
+
+    const makeQueue = (text) => {
+      const nv = window.NaioshVoice;
+      if (!nv?.has(text)) return chunkText(text);
+      const parts = nv.sentences(text);
+      return parts.every((p) => nv.has(p)) ? parts : [text];
     };
 
     const refreshPreview = () => {
@@ -333,6 +356,7 @@
       utter.rate = rate;
       const useGender = isArabicLang() ? gender : 'female';
       utter.pitch = isArabicLang() ? pitchForGender(useGender) : 1;
+      utter.naioshPitch = 1; // صوت نايوش بنبرته الأصلية
       const voice = pickVoice(meta.locale, useGender);
       if (voice) utter.voice = voice;
       utter.onend = () => {
@@ -371,7 +395,7 @@
         setStatus('لا يوجد نص معتمد لهذه الصفحة.');
         return;
       }
-      queue = chunkText(text);
+      queue = makeQueue(text);
       queueIndex = 0;
       state = 'playing';
       // voices may load async
@@ -407,7 +431,7 @@
         } catch {
           /* ignore */
         }
-        queue = keepQueue.length ? keepQueue : chunkText(refreshPreview());
+        queue = keepQueue.length ? keepQueue : makeQueue(refreshPreview());
         queueIndex = Math.min(keepIndex, Math.max(0, queue.length - 1));
         state = 'playing';
         speakNext();
@@ -434,7 +458,7 @@
     const prevStep = () => {
       if (!queue.length) {
         const text = refreshPreview();
-        queue = chunkText(text);
+        queue = makeQueue(text);
         queueIndex = 0;
       }
       if (!queue.length) {
