@@ -3363,6 +3363,16 @@ const HubStore = (() => {
     }
     if (!e.salesStore) e.salesStore = { items: [], orders: [] };
     e.salesStore.items = fill(e.salesStore.items, md.STORE_ITEMS, (x) => ({ ...x }));
+    // دورات ودبلومات وهمية أُزيلت — الكتالوج الحقيقي على موقع الأكاديمية
+    const retired = (id) => /^st-(ac|dip)-\d+$/.test(String(id || ''));
+    if (e.salesStore.items?.some((x) => retired(x.id))) {
+      e.salesStore.items = e.salesStore.items.filter((x) => !retired(x.id));
+      changed = true;
+    }
+    if (e.adsStudio?.listings?.some((x) => x.id === 'ad-14' || retired(x.productId))) {
+      e.adsStudio.listings = e.adsStudio.listings.filter((x) => !(x.id === 'ad-14' || retired(x.productId)));
+      changed = true;
+    }
     // Merge any newly seeded academy/store items missing from existing lists
     if (md.STORE_ITEMS?.length && e.salesStore.items?.length) {
       const have = new Set(e.salesStore.items.map((x) => x.id));
