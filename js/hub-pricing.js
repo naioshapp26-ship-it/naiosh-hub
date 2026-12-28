@@ -27,7 +27,7 @@
   window.HubPricing = {
     currency: 'SAR',
     usdToSar: USD_TO_SAR,
-    vatIncluded: null, // لم يُحدَّد بعد — لا تُعرض عبارة «شامل الضريبة»
+    vatIncluded: true, // أكّد المالك 2026-12-28: الأسعار شاملة ضريبة القيمة المضافة
     PACKAGES: PACKAGES,
     /** نفس الباقات لكل الأنظمة: النقاط تُستخدم في أي نظام */
     plansFor: function () {
@@ -39,7 +39,7 @@
           free: !p.priceUsd,
           cycle: 'points',
           limits: [p.points.toLocaleString('ar-SA') + ' نقطة' + (p.note ? ' · ' + p.note : '')],
-          features: ['تُستخدم في كل أنظمة نايوش هوب', 'بلا اشتراك شهري — الرصيد يبقى حتى تستهلكه'],
+          features: ['تُستخدم في كل أنظمة نايوش هوب', 'بلا اشتراك شهري — الرصيد يبقى حتى تستهلكه', 'للأعضاء أصحاب صفحة العضوية'],
           featured: !!p.featured,
         };
       });
