@@ -382,9 +382,19 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
 
+  // Edit / assign / delete / archive and «إضافة» are for staff only — visitors and customers see «معاينة» only.
+  const canManage = () => {
+    try {
+      return !!(window.HubAuth && window.HubAuth.isLoggedIn() && window.HubAuth.isStaff());
+    } catch (_) {
+      return false;
+    }
+  };
+
   const rowHtml = (entity, id, opts = {}) => {
     const extra = opts.extra || '';
-    const buttons = ACTIONS.map(
+    const allowed = canManage() ? ACTIONS : ACTIONS.filter((a) => a.key === 'view');
+    const buttons = allowed.map(
       (a) =>
         `<button type="button" class="hub-act ${a.cls}" data-hub-act="${a.key}" data-entity="${entity}" data-id="${id}" title="${a.title}" aria-label="${a.title}"><i class="fas ${a.icon}"></i></button>`
     ).join('');
@@ -399,6 +409,7 @@
   };
 
   const ensurePageToolbar = () => {
+    if (!canManage()) return;
     const page = document.body?.dataset?.marketPage || document.body?.dataset?.hubEntity;
     if (!page) return;
     // platforms page is a read-only sovereign catalog — no CRUD toolbar
@@ -563,9 +574,15 @@
         ${
           entity === 'branches'
             ? `<button type="button" class="hub-erp-btn teal" id="hub-branch-go-incubators" data-id="${esc(id)}"><i class="fas fa-seedling"></i> عرض الحاضنات</button>`
-            : `<button type="button" class="hub-erp-btn teal" data-hub-modal-go="assign" data-entity="${esc(entity)}" data-id="${esc(id)}"><i class="fas fa-user-check"></i> تعيين</button>`
+            : canManage()
+              ? `<button type="button" class="hub-erp-btn teal" data-hub-modal-go="assign" data-entity="${esc(entity)}" data-id="${esc(id)}"><i class="fas fa-user-check"></i> تعيين</button>`
+              : ''
         }
-        <button type="button" class="hub-erp-btn blue" data-hub-modal-go="edit" data-entity="${esc(entity)}" data-id="${esc(id)}"><i class="fas fa-pen"></i> تعديل</button>`,
+        ${
+          canManage()
+            ? `<button type="button" class="hub-erp-btn blue" data-hub-modal-go="edit" data-entity="${esc(entity)}" data-id="${esc(id)}"><i class="fas fa-pen"></i> تعديل</button>`
+            : ''
+        }`,
     });
     document.getElementById('hub-branch-go-incubators')?.addEventListener('click', () => {
       sessionStorage.setItem(
@@ -1861,6 +1878,7 @@
   const handleRow = (action, entity, id) => {
     if (!window.HubStore?.getEntity) return toast('المخزن غير جاهز');
     if (action === 'view') return openView(entity, id);
+    if (!canManage()) return toast('هذا الإجراء متاح لفريق نايوش المخوّل فقط');
     if (action === 'assign') return openAssign(entity, id);
     if (action === 'edit') return openEdit(entity, id);
     if (action === 'delete' || action === 'archive') return openConfirm(entity, id, action);
@@ -1879,7 +1897,10 @@
     const action = btn.dataset.hubAct;
     const entity = btn.dataset.entity || btn.closest('[data-entity]')?.dataset.entity || 'generic';
     const id = btn.dataset.id;
-    if (action === 'add') openAdd(entity);
+    if (action === 'add') {
+      if (!canManage()) return toast('هذا الإجراء متاح لفريق نايوش المخوّل فقط');
+      openAdd(entity);
+    }
     else if (id) handleRow(action, entity, id);
   });
 

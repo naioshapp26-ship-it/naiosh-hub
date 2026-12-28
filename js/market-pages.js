@@ -177,9 +177,18 @@
 
     const loadItems = () => {
       const rawItems = store?.get?.().empire?.salesStore?.items || data.STORE_ITEMS;
-      return (rawItems || []).filter(
-        (i) => !window.HubReadySites?.isExcluded?.(i.title) && !window.HubReadySites?.isExcluded?.(i.brand)
-      );
+      // One card per product: drop repeats by id and by normalised title (keeps the first one)
+      const seenIds = new Set();
+      const seenTitles = new Set();
+      const normTitle = (t) => String(t || '').replace(/[\u064B-\u0652\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim().toLowerCase();
+      return (rawItems || []).filter((i) => {
+        if (window.HubReadySites?.isExcluded?.(i.title) || window.HubReadySites?.isExcluded?.(i.brand)) return false;
+        const key = normTitle(i.title);
+        if ((i.id && seenIds.has(i.id)) || (key && seenTitles.has(key))) return false;
+        if (i.id) seenIds.add(i.id);
+        if (key) seenTitles.add(key);
+        return true;
+      });
     };
 
     const isInternal = (i) => (window.HubPurchase?.resolvePurchaseType?.(i) || 'INTERNAL') === 'INTERNAL';

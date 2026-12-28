@@ -22,7 +22,11 @@
     const live = window.HubLiveSystems?.get?.(s.launchCode);
     if (live?.domain) return live.domain;
     try {
-      if (/^https?:\/\//i.test(s.href || '')) return new URL(s.href).hostname.replace(/^www\./, '');
+      if (/^https?:\/\//i.test(s.href || '')) {
+        const host = new URL(s.href).hostname.replace(/^www\./, '');
+        // Never show raw hosting addresses (*.up.railway.app) to visitors
+        if (!/\.railway\.app$/i.test(host)) return host;
+      }
     } catch (_) {}
     return s.barSub || '';
   };

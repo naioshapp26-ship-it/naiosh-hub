@@ -61,6 +61,8 @@ const MIME = {
   '.m4v': 'video/x-m4v',
   '.mp3': 'audio/mpeg',
   '.pdf': 'application/pdf',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 const GZIP_EXTS = new Set(['.html', '.css', '.js', '.json', '.svg', '.txt', '.xml', '.mjs']);
@@ -172,6 +174,9 @@ function serveStatic(req, res) {
     'rent-admin.html',
     'ops-catalog-admin.html',
     'side-project-registrations.html',
+    // Internal capability-readiness list (done / partial / missing) — staff only, never public
+    'hub-capabilities.html',
+    'hub-checklist.js',
   ]);
   const base = path.basename(filePath).toLowerCase();
   if (adminPages.has(base)) {
@@ -2278,6 +2283,17 @@ const hubStaffAccount = require('./lib/hub-staff-account');
 
 const server = http.createServer(async (req, res) => {
   const pathname = new URL(req.url, 'http://localhost').pathname;
+
+  // Canonical host: naioshhub.com (apex) → https://www.naioshhub.com (301, keeps path + query)
+  {
+    const reqHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(',')[0].trim().toLowerCase().replace(/:\d+$/, '');
+    if (reqHost === 'naioshhub.com') {
+      res.writeHead(301, { Location: 'https://www.naioshhub.com' + req.url, 'Cache-Control': 'public, max-age=3600' });
+      res.end();
+      return;
+    }
+  }
 
   // Staff account / forgot-password / admin staff APIs (before generic /api/admin)
   try {
