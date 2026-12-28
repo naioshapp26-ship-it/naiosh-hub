@@ -790,7 +790,6 @@
       '<div class="plt-ws-head-actions">' +
       '<button type="button" class="plt-ws-btn primary" data-plt-scroll="platforms-catalog">استكشف المنصات</button>' +
       (isLoggedIn() ? '<button type="button" class="plt-ws-btn ghost" data-plt-scroll="platforms-mine">منصاتي</button>' : '') +
-      '<button type="button" class="plt-ws-btn ghost" data-plt-add-open><i class="fas fa-plus"></i> طلب إضافة منصة</button>' +
       '</div></section>' +
       '<section class="plt-ws-section" id="platforms-howto">' +
       '<h2>كيف تستخدم المنصات؟</h2>' +
@@ -815,12 +814,6 @@
           ' منصة مرتبطة بحسابك</button>'
         : '') +
       '</section>' +
-      '<nav class="plt-ws-nav" aria-label="تنقل سريع">' +
-      (isLoggedIn() ? '<button type="button" data-plt-scroll="platforms-mine">منصاتي</button>' : '') +
-      '<button type="button" data-plt-scroll="platforms-catalog">استكشف المنصات</button>' +
-      '<button type="button" data-plt-scroll="platforms-browse">التصنيفات</button>' +
-      '<button type="button" data-plt-scroll="platforms-request">طلب منصة</button>' +
-      '</nav>' +
       '<section class="plt-ws-section" id="platforms-browse">' +
       '<h2>البحث والتصنيفات</h2>' +
       '<p class="plt-ws-lead">ابحث بالاسم أو الخدمة، أو اختر تصنيفاً لتصفية القائمة فوراً.</p>' +

@@ -578,8 +578,7 @@
       grid.innerHTML = `<aside class="art-help-card art-posts-empty">
         <span class="hub-feature-purpose-mark"><i class="fas fa-pen-to-square"></i></span>
         <div><strong>لا مقالات منشورة بعد</strong>
-          <p>كن أول من يرسل مقالاً عبر زر «ارفع مقالك» — بعد المراجعة والاعتماد سيظهر هنا.</p>
-          <button type="button" class="btn btn-primary btn-sm" data-art="start-submit">ارفع مقالك</button>
+          <p>كن أول من يرسل مقالاً عبر زر «ارفع مقالك» في أعلى الصفحة — بعد المراجعة والاعتماد سيظهر هنا.</p>
         </div>
       </aside>`;
       return;

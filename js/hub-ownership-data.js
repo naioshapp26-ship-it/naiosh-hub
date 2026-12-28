@@ -211,20 +211,6 @@
       sortOrder: 70,
     },
     {
-      id: 'doc-industrial-model',
-      section: 'docs',
-      kind: 'document',
-      title: 'توثيق نموذج صناعي',
-      category: 'وثيقة',
-      docType: 'نموذج صناعي',
-      description: 'توثيق نموذج صناعي فردي ضمن سجلات الملكية.',
-      status: 'active',
-      visibility: 'public',
-      icon: 'fa-gears',
-      reference: 'OWN-DOC-IND-MODEL',
-      sortOrder: 80,
-    },
-    {
       id: 'doc-disputes',
       section: 'docs',
       kind: 'document',
@@ -248,19 +234,6 @@
       status: 'active',
       visibility: 'public',
       icon: 'fa-folder-open',
-      sortOrder: 10,
-    },
-    {
-      id: 'own-add',
-      section: 'actions',
-      kind: 'action',
-      title: 'إضافة ملكية جديدة',
-      category: 'إجراء',
-      description: 'إضافة سجل ملكية أو وثيقة جديدة إلى مركز ملكية نايوش.',
-      status: 'active',
-      visibility: 'public',
-      icon: 'fa-plus',
-      action: 'add',
       sortOrder: 10,
     },
   ].map((r) => ({
@@ -298,6 +271,9 @@
       state = { version: 1, items: SEED.slice(), updatedAt: nowIso() };
       return write(state);
     }
+    // سجلات مكررة أُزيلت من البذرة — نحذفها من النسخ المحفوظة أيضًا
+    const RETIRED = new Set(['doc-industrial-model', 'own-add']);
+    state.items = state.items.filter((i) => !RETIRED.has(i.id));
     const ids = new Set(state.items.map((i) => i.id));
     SEED.forEach((s) => {
       if (!ids.has(s.id)) state.items.push({ ...s });

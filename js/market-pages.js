@@ -4,6 +4,19 @@
   const store = window.HubStore;
   if (!page || !data) return;
 
+  /* «طريقة الشراء» تظهر مرة واحدة فوق شبكة المنتجات بدل تكرارها في كل بطاقة. */
+  const showPurchaseStepsOnce = (grid) => {
+    if (!grid || !grid.parentNode) return;
+    const prev = grid.previousElementSibling;
+    if (prev && prev.classList.contains('hub-purchase-steps-once')) return;
+    const html = window.HubPurchase?.purchaseStepsHtml?.({}) || '';
+    if (!html) return;
+    const box = document.createElement('div');
+    box.className = 'hub-purchase-steps-once';
+    box.innerHTML = html;
+    grid.parentNode.insertBefore(box, grid);
+  };
+
   const esc = (v = '') =>
     String(v)
       .replace(/&/g, '&amp;')
@@ -242,6 +255,7 @@
       });
 
       paintBanner();
+      showPurchaseStepsOnce(root);
 
       root.innerHTML = list.length
         ? list
@@ -281,7 +295,6 @@
             </div>
             <p>${esc(i.desc || '')}</p>
             <div class="price price-usd">${esc(priceLabel)}</div>
-            ${P?.purchaseStepsHtml?.(i) || ''}
             ${mpBadges(i)}
             ${metaLine(i)}
             <div class="card-actions">
@@ -857,6 +870,7 @@
       if (label) label.textContent = `${catName} — ${list.length} عنصر`;
 
       grid.classList.toggle('is-list', view === 'list');
+      showPurchaseStepsOnce(grid);
       grid.innerHTML = list.length
         ? list
             .map((p) => {
@@ -907,7 +921,6 @@
                     <span>${esc(avail)}</span>
                   </div>
                   <div class="shop-card-price price-usd">${esc(priceLabel)}</div>
-                  ${P?.purchaseStepsHtml?.(linkedStore || p) || ''}
                   <div class="shop-card-actions">
                     ${actionsHtml}
                   </div>
