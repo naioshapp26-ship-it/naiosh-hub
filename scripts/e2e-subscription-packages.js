@@ -122,9 +122,9 @@ async function main() {
       cat.json.ok &&
         Array.isArray(cat.json.packages) &&
         cat.json.packages.length === 3 &&
-        cat.json.packages.some((p) => p.id === 'free-300' && p.points === 300) &&
-        cat.json.packages.some((p) => p.id === 'pack-6000' && p.priceUsd === 15 && p.points === 6000) &&
-        cat.json.packages.some((p) => p.id === 'pack-16000' && p.priceUsd === 35 && p.points === 16000),
+        cat.json.packages.some((p) => p.id === 'free-200' && p.points === 200) &&
+        cat.json.packages.some((p) => p.id === 'pack-2000' && p.priceUsd === 19 && p.points === 2000) &&
+        cat.json.packages.some((p) => p.id === 'pack-4500' && p.priceUsd === 35 && p.points === 4500),
       { packages: (cat.json.packages || []).map((p) => p.id) }
     )
       ? 1
@@ -154,10 +154,10 @@ async function main() {
       ? 1
       : 0;
 
-    const quote = await req('POST', '/api/hub/packages/quote', { body: { packageId: 'pack-6000', currency: 'SAR' } });
+    const quote = await req('POST', '/api/hub/packages/quote', { body: { packageId: 'pack-2000', currency: 'SAR' } });
     failed += !mark(
       'quote_server_price',
-      quote.json.ok && quote.json.package.priceUsd === 15 && quote.json.package.points === 6000 && quote.json.display && quote.json.settlement,
+      quote.json.ok && quote.json.package.priceUsd === 19 && quote.json.package.points === 2000 && quote.json.display && quote.json.settlement,
       { display: quote.json.display, settlement: quote.json.settlement }
     )
       ? 1
@@ -165,11 +165,11 @@ async function main() {
 
     // Reject browser-trusted fake price: quote ignores client price
     const quoteTamper = await req('POST', '/api/hub/packages/quote', {
-      body: { packageId: 'pack-6000', currency: 'USD', priceUsd: 1, points: 999999 },
+      body: { packageId: 'pack-2000', currency: 'USD', priceUsd: 1, points: 999999 },
     });
     failed += !mark(
       'reject_client_price_tamper',
-      quoteTamper.json.ok && quoteTamper.json.package.priceUsd === 15 && quoteTamper.json.package.points === 6000,
+      quoteTamper.json.ok && quoteTamper.json.package.priceUsd === 19 && quoteTamper.json.package.points === 2000,
       quoteTamper.json.package
     )
       ? 1
@@ -214,7 +214,7 @@ async function main() {
         claim1.status === 200 &&
           claim1.json.ok === true &&
           claim1.json.wallet &&
-          claim1.json.wallet.free >= 300 &&
+          claim1.json.wallet.free >= 200 &&
           claim1.json.order &&
           claim1.json.order.ref,
         {
@@ -238,7 +238,7 @@ async function main() {
 
       const paid = await req('POST', '/api/hub/packages/checkout', {
         token,
-        body: { packageId: 'pack-6000', currency: 'SAR', method: 'stripe' },
+        body: { packageId: 'pack-2000', currency: 'SAR', method: 'stripe' },
       });
       // Without Stripe: must NOT credit; should be 503 unavailable
       const noFake =
@@ -249,7 +249,7 @@ async function main() {
 
       const manual = await req('POST', '/api/hub/packages/checkout', {
         token,
-        body: { packageId: 'pack-6000', currency: 'USD', method: 'manual_review' },
+        body: { packageId: 'pack-2000', currency: 'USD', method: 'manual_review' },
       });
       failed += !mark(
         'manual_review_pending_no_credit',
