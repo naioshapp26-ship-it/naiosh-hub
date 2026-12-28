@@ -84,6 +84,7 @@ add_fm('نموذج الدردشة الداخلية', 'chat.html', '#hub-chat-for
 add_fm('نموذج تهيئة حساب الإدارة', 'admin-bootstrap.html', '#bootForm')
 add_fm('بحث الحاضنات', 'incubators.html', '#incubatorsSearchForm')
 add_fm('نموذج إعدادات الصفحة الرئيسية', 'home-settings.html', '#hs-main')
+add_fm('نموذج وسائل التواصل المعلنة', 'home-settings.html', '#hs-contact')
 
 rl = [
   {'c': 'RL-01', 't': 'السوبر أدمن (القائد الأعلى)', 'r': 'supreme_leader, super_admin'},

@@ -679,7 +679,7 @@
         '<small style="font-weight:800;color:var(--cp-muted)">التجديد التلقائي: ' + (s.autoRenew ? 'مفعّل' : 'غير مفعّل') + '</small>' +
         '<div class="cp-actions">' +
           (canRenew ? '<button type="button" class="cp-btn cp-btn-primary" data-renew-sub="' + esc(s.id) + '">تجديد عبر المحفظة</button>' : '') +
-          '<button type="button" class="cp-btn" data-nav="requests" disabled title="قريبًا عبر طلبات الخدمة">ترقية الباقة</button>' +
+          '<a class="cp-btn" href="packages.html">ترقية الباقة</a>' +
         '</div></article>';
     }).join('') + '</div></section>';
   }

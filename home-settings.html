@@ -34,6 +34,12 @@
     .hs-btn i { color: inherit; }
     .hs-msg { font-size: 13px; color: #86efac; }
     .hs-msg.err { color: #fca5a5; }
+    .hs-h2 { color: #f4d27a; font-size: 17px; margin: 34px 0 6px; display: flex; gap: 8px; align-items: center; }
+    .hs-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; }
+    .hs-form label { display: grid; gap: 4px; font-weight: 700; font-size: 13px; color: #e5e7eb; }
+    .hs-form input { padding: 10px 12px; border-radius: 10px; border: 1.5px solid #c9a22766; background: #111827; color: #fff; font: inherit; font-weight: 600; }
+    .hs-form input:focus { outline: none; border-color: #c9a227; }
+    .hs-form .hs-bar { grid-column: 1 / -1; }
     .hs-deny { text-align: center; padding: 60px 20px; }
   </style>
 </head>
@@ -52,8 +58,21 @@
       <button type="button" class="hs-btn" id="hs-all"><i class="fas fa-eye" aria-hidden="true"></i> إظهار الكل</button>
       <span class="hs-msg" id="hs-msg" role="status" aria-live="polite"></span>
     </div>
+
+    <h2 class="hs-h2" id="contact"><i class="fas fa-address-card" aria-hidden="true"></i> وسائل التواصل المعلنة</h2>
+    <p class="hs-note">تظهر للزوار في تذييل الرئيسية وصفحتي «من نحن» و«الدعم». اترك الحقل فارغًا إن لم ترد إظهاره.</p>
+    <form class="hs-form" id="hs-contact" data-code="FM-24" novalidate>
+      <label>البريد الإلكتروني<input name="email" type="email" inputmode="email" maxlength="120" placeholder="info@naioshhub.com" /></label>
+      <label>الهاتف<input name="phone" type="tel" inputmode="tel" maxlength="30" placeholder="+966…" /></label>
+      <label>واتساب<input name="whatsapp" type="tel" inputmode="tel" maxlength="30" placeholder="+966…" /></label>
+      <label>العنوان<input name="address" maxlength="200" placeholder="المدينة، الحي، الشارع" /></label>
+      <label>ساعات العمل<input name="hours" maxlength="120" placeholder="الأحد – الخميس، 9 ص – 5 م" /></label>
+      <label>السجل التجاري<input name="cr" maxlength="60" /></label>
+      <label>الرقم الضريبي<input name="vat" maxlength="60" /></label>
+      <div class="hs-bar"><button type="submit" class="hs-btn hs-btn--gold"><i class="fas fa-floppy-disk" aria-hidden="true"></i> حفظ وسائل التواصل</button></div>
+    </form>
   </main>
-  <script src="js/hub-codes-data.js?v=1"></script>
+  <script src="js/hub-codes-data.js?v=2"></script>
   <script src="js/hub-home-sections.js?v=1"></script>
   <script>
   (function () {
@@ -106,10 +125,34 @@
     });
     draw(H.readCache() || []);
     H.load().then(function (hidden) { if (hidden) draw(hidden); });
+
+    var cf = document.getElementById('hs-contact');
+    fetch('/api/hub/home-settings', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { var c = (d && d.contact) || {}; Object.keys(c).forEach(function (k) { if (cf.elements[k]) cf.elements[k].value = c[k]; }); })
+      .catch(function () {});
+    cf.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var contact = {};
+      ['email', 'phone', 'whatsapp', 'address', 'hours', 'cr', 'vat'].forEach(function (k) { contact[k] = cf.elements[k].value.trim(); });
+      if (contact.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) { HubToast.err('لم يتم الحفظ', 'البريد الإلكتروني غير صحيح'); return; }
+      var bad = ['phone', 'whatsapp'].filter(function (k) { return contact[k] && !/^\+?[0-9 ()-]{6,}$/.test(contact[k]); });
+      if (bad.length) { HubToast.err('لم يتم الحفظ', 'رقم الهاتف أو واتساب غير صحيح'); return; }
+      var headers = { 'Content-Type': 'application/json', 'X-Hub-Silent': '1' };
+      if (token()) headers.Authorization = 'Bearer ' + token();
+      fetch('/api/hub/home-settings', { method: 'PUT', credentials: 'same-origin', headers: headers, body: JSON.stringify({ contact: contact }) })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (x) {
+          if (!x.ok || !x.d.ok) throw new Error((x.d && x.d.error) || 'تعذّر الحفظ');
+          try { localStorage.setItem('hubSiteContact.v1', JSON.stringify(Object.keys(x.d.contact || {}).length ? x.d.contact : null)); } catch (err) {}
+          HubToast.ok('تم الحفظ', 'وسائل التواصل ظاهرة الآن للزوار');
+        })
+        .catch(function (err) { HubToast.err('لم يتم الحفظ', err.message); });
+    });
   })();
   </script>
   <script src="js/hub-toast.js?v=1"></script>
-  <script src="js/hub-codes-data.js?v=1" defer></script>
+  <script src="js/hub-codes-data.js?v=2" defer></script>
   <script src="js/hub-codes.js?v=1" defer></script>
 </body>
 </html>

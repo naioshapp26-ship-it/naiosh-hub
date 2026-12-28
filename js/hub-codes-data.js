@@ -1385,6 +1385,12 @@ window.HUB_CODES = {
    "t": "نموذج إعدادات الصفحة الرئيسية",
    "f": "home-settings.html",
    "s": "#hs-main"
+  },
+  {
+   "c": "FM-24",
+   "t": "نموذج وسائل التواصل المعلنة",
+   "f": "home-settings.html",
+   "s": "#hs-contact"
   }
  ],
  "rl": [
@@ -1607,6 +1613,13 @@ window.HUB_CODES = {
    "t": "تنبيهات الإجراءات (تم الحفظ، لم يتم الحفظ)",
    "files": "js/hub-toast.js",
    "old": "C-27",
+   "removed": false
+  },
+  {
+   "c": "CP-28",
+   "t": "وسائل التواصل المعلنة",
+   "files": "js/hub-contact.js, home-settings.html",
+   "old": "C-28",
    "removed": false
   }
  ]

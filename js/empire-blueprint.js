@@ -72,7 +72,7 @@ const EmpireBlueprint = (() => {
       id: 'incubator-mgmt',
       name: 'Incubator Management',
       nameAr: 'إدارة الحاضنات',
-      children: ['100 حاضنة', 'منصات', 'مكاتب', 'عقود'],
+      children: ['حاضنات قطاعية', 'منصات', 'مكاتب', 'عقود'],
     },
     {
       id: 'platform-offices',
@@ -157,7 +157,7 @@ const EmpireBlueprint = (() => {
       priority: 2,
       name: 'Global Structure Engine',
       nameAr: 'محرك الهيكل المؤسسي العالمي',
-      components: ['الدول', 'المدن', 'الوكلاء', '100 حاضنة قطاعية', 'منصات التشغيل', 'المكاتب الإلكترونية والهيكل التنظيمي'],
+      components: ['الدول', 'المدن', 'الوكلاء', 'حاضنات قطاعية', 'منصات التشغيل', 'المكاتب الإلكترونية والهيكل التنظيمي'],
     },
     {
       id: 'command',
@@ -314,7 +314,7 @@ const EmpireBlueprint = (() => {
     { order: 4, axisKey: 'Role Matrix Engine', axis: 'محرك مصفوفة القواعد', note: 'صلاحيات ديناميكية' },
     { order: 5, axisKey: 'Unified Dashboard', axis: 'لوحة التحكم الموحدة', note: 'بوابة ديناميكية حسب الدور' },
     { order: 6, axisKey: 'API Gateway', axis: 'بوابة واجهات البرمجة', note: 'منع الجزر المنفصلة' },
-    { order: 7, axisKey: 'Incubator Management', axis: 'إدارة الحاضنات', note: '100 حاضنة' },
+    { order: 7, axisKey: 'Incubator Management', axis: 'إدارة الحاضنات', note: 'حاضنات قطاعية' },
     { order: 8, axisKey: 'Platform & Digital Offices', axis: 'المنصات والمكاتب الرقمية', note: 'بيئات العمل الرقمية' },
     { order: 9, axisKey: 'Points Economy', axis: 'اقتصاد النقاط', note: 'نقاط لا اشتراكات' },
     { order: 10, axisKey: 'Governance Center', axis: 'مركز الحوكمة', note: 'رقابة مركزية للقائد' },
