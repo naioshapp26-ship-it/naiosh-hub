@@ -33,7 +33,7 @@
           (p.featured ? '<span class="ld-badge">الأكثر توفيرًا</span>' : '') +
           '<h3>' + esc(p.name) + '</h3>' +
           '<div class="ld-price"><strong>' + esc(price) + '</strong>' + (cycle ? '<span> / ' + esc(cycle) + '</span>' : '') + '</div>' +
-          (P.vatIncluded ? '<p class="ld-vat">شامل ضريبة القيمة المضافة</p>' : '') +
+          (P.vatIncluded && !p.free ? '<p class="ld-vat">شامل ضريبة القيمة المضافة</p>' : '') +
           (p.limits && p.limits.length ? '<ul class="ld-limits">' + p.limits.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '') +
           (p.features && p.features.length ? '<ul class="ld-incl">' + p.features.map(function (f) { return '<li><i class="fas fa-check" aria-hidden="true"></i> ' + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
           '<a class="ld-btn" data-track="' + (p.free ? 'trial_click' : 'pricing_view') + '" data-track-system="' + esc(code) + '" href="' + esc(href) + '">' + (p.free ? 'ابدأ مجانًا' : 'اختر الباقة') + '</a>' +
