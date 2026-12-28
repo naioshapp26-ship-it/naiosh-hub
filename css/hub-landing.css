@@ -72,3 +72,6 @@ a { color: inherit; }
 }
 .ld-plan { position: relative; }
 .ld-badge { position: absolute; top: -12px; inset-inline-start: 20px; background: var(--ld-gold); color: var(--ld-navy); font-weight: 900; font-size: .8rem; padding: 3px 12px; border-radius: 999px; }
+.ld-feature--link { display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .15s, box-shadow .15s; }
+.ld-feature--link:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(11,21,48,.1); }
+.ld-more { margin-top: 10px; color: #8a6d12; font-weight: 800; }

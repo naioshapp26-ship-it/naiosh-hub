@@ -13,6 +13,7 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'landing');
 const SITE = 'https://www.naioshhub.com';
 const systems = require('./landing-content');
+const sectors = require('./sector-content');
 
 const esc = (v) =>
   String(v == null ? '' : v)
@@ -21,8 +22,8 @@ const esc = (v) =>
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
 
-function page(s) {
-  const url = `${SITE}/systems/${s.slug}`;
+function page(s, base = 'systems') {
+  const url = `${SITE}/${base}/${s.slug}`;
   const ogImage = s.media && s.media[0] ? SITE + s.media[0].src : `${SITE}/assets/hub-icon-512.png`;
   // After sign-up the trial continues where the system gets activated
   const next = encodeURIComponent(s.trialNext || `rent-systems.html?system=${s.launch || s.code}`);
@@ -41,7 +42,7 @@ function page(s) {
     url,
     publisher: { '@type': 'Organization', name: 'نايوش هوب', url: SITE },
   };
-  const others = systems.filter((o) => o.slug !== s.slug);
+  const others = base === 'systems' ? systems.filter((o) => o.slug !== s.slug) : systems;
 
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
@@ -65,7 +66,7 @@ function page(s) {
   <link rel="icon" href="/assets/hub-icon-192.png?v=official1" type="image/png" />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="/css/hub-landing.css?v=1" />
+  <link rel="stylesheet" href="/css/hub-landing.css?v=4" />
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="hub-landing" data-track-view="landing_view" data-track-system="${s.code}" data-system-code="${s.code}">
@@ -100,6 +101,25 @@ function page(s) {
       </ul>
     </section>
 
+${
+  s.bundle
+    ? `
+    <section class="ld-section">
+      <h2>الأنظمة المقترحة لك</h2>
+      <p class="ld-lead">ابدأ بنظام واحد، وأضف الباقي من الحساب نفسه حين تحتاجه.</p>
+      <div class="ld-features">
+        ${s.bundle
+          .map(
+            (b) => `<a class="ld-feature ld-feature--link" href="${esc(b.href)}"><div class="ld-ico"><i class="fas ${b.icon}" aria-hidden="true"></i></div><h3>${esc(b.name)}</h3><p>${esc(b.text)}</p><span class="ld-more">التفاصيل والأسعار <i class="fas fa-arrow-left" aria-hidden="true"></i></span></a>`
+          )
+          .join('\n        ')}
+      </div>
+    </section>
+`
+    : ''
+}${
+  s.features
+    ? `
     <section class="ld-section">
       <h2>كيف يساعدك ${esc(s.name)}؟</h2>
       <div class="ld-features">
@@ -110,7 +130,9 @@ function page(s) {
           .join('\n        ')}
       </div>
     </section>
-${
+`
+    : ''
+}${
   s.media && s.media.length
     ? `
     <section class="ld-section">
@@ -122,6 +144,9 @@ ${
 `
     : ''
 }
+${
+  base === 'systems'
+    ? `
     <section class="ld-section" id="pricing">
       <h2>الأسعار والباقات</h2>
       <p class="ld-lead">رصيد نقاط واحد يكفي كل الأنظمة، بلا اشتراك شهري: الرصيد يبقى حتى تستهلك نقاطك. الأسعار بالريال السعودي (الدولار = 3.75 ريال).</p>
@@ -133,7 +158,9 @@ ${
         </div>
       </div>
     </section>
-${
+`
+    : ''
+}${
   s.testimonials && s.testimonials.length
     ? `
     <section class="ld-section">
@@ -178,4 +205,8 @@ fs.mkdirSync(OUT, { recursive: true });
 systems.forEach((s) => {
   fs.writeFileSync(path.join(OUT, `${s.slug}.html`), page(s), 'utf8');
   console.log(`landing/${s.slug}.html → /systems/${s.slug}`);
+});
+sectors.forEach((s) => {
+  fs.writeFileSync(path.join(OUT, `sector-${s.slug}.html`), page(s, 'sectors'), 'utf8');
+  console.log(`landing/sector-${s.slug}.html → /sectors/${s.slug}`);
 });
