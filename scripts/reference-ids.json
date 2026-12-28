@@ -1136,6 +1136,11 @@
       "id": "C-27",
       "name": "تنبيهات الإجراءات (تم الحفظ، لم يتم الحفظ)",
       "files": "js/hub-toast.js"
+    },
+    {
+      "id": "C-28",
+      "name": "وسائل التواصل المعلنة",
+      "files": "js/hub-contact.js, home-settings.html"
     }
   ],
   "images": [

@@ -80,7 +80,7 @@
       return;
     }
     box.innerHTML =
-      '<span class="pkg-pill is-warn"><i class="fas fa-clock"></i> الشراء متاح قريبًا</span>' +
+      '<span class="pkg-pill is-ok"><i class="fas fa-file-invoice"></i> اطلب باقتك الآن ويتواصل معك فريقنا لإتمام الدفع</span>' +
       '<span class="pkg-pill is-ok"><i class="fas fa-gift"></i> الباقة المجانية متاحة للمستحقين</span>';
   }
 
@@ -202,7 +202,10 @@
             p.id +
             '">اختر هذه الباقة</button>';
         } else {
-          actionHtml = '<div class="pkg-soon" role="status">الشراء متاح قريبًا</div>';
+          actionHtml =
+            '<button type="button" class="btn btn-primary" data-select="' +
+            p.id +
+            '">اطلب هذه الباقة</button>';
         }
         return (
           '<article class="pkg-card' +
@@ -294,16 +297,9 @@
     var q = state.quotes[packageId];
     if (!box || !dl || !actions || !p) return;
 
-    // Paid packages: do not open a fake checkout when payment is unavailable.
-    if (p.kind !== 'free' && !paymentAvailable()) {
-      box.classList.remove('is-open');
-      setFeedback('الشراء متاح قريبًا. يمكنك الحصول على الباقة المجانية إن كنت مستحقًا.', false);
-      return;
-    }
-
     box.classList.add('is-open');
     setFeedback('');
-    if (title) title.textContent = p.kind === 'free' ? 'الحصول على الباقة المجانية' : 'تأكيد الشراء';
+    if (title) title.textContent = p.kind === 'free' ? 'الحصول على الباقة المجانية' : paymentAvailable() ? 'تأكيد الشراء' : 'طلب الباقة';
     var settle = q && q.settlement;
     var disp = q && q.display;
     dl.innerHTML =
@@ -348,10 +344,12 @@
             '<button type="button" class="btn btn-secondary" data-pay="stripe"><i class="fas fa-credit-card"></i> ادفع الآن</button>';
         }
         if (!active.length) {
-          html += '<div class="pkg-soon" role="status">الشراء متاح قريبًا</div>';
+          html += '<button type="button" class="btn btn-primary" data-pay="manual_review"><i class="fas fa-file-invoice"></i> أرسل طلب الباقة</button>' +
+          '<p class="pkg-note" style="margin:8px 0 0;font-size:.9rem;opacity:.85">يصلك فريق نايوش هوب لإتمام الدفع (تحويل بنكي أو رابط دفع)، وتُضاف النقاط إلى محفظتك فور التأكيد.</p>';
         }
       } else {
-        html += '<div class="pkg-soon" role="status">الشراء متاح قريبًا</div>';
+        html += '<button type="button" class="btn btn-primary" data-pay="manual_review"><i class="fas fa-file-invoice"></i> أرسل طلب الباقة</button>' +
+          '<p class="pkg-note" style="margin:8px 0 0;font-size:.9rem;opacity:.85">يصلك فريق نايوش هوب لإتمام الدفع (تحويل بنكي أو رابط دفع)، وتُضاف النقاط إلى محفظتك فور التأكيد.</p>';
       }
     }
     actions.innerHTML = html;

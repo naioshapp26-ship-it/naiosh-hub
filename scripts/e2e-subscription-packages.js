@@ -110,7 +110,7 @@ async function main() {
           /باقات نايوش هوب 360/.test(pageText) ||
           /باقات الاشتراك/.test(pageText) ||
           /hub-packages\.js/.test(pageText) ||
-          /الشراء متاح قريبًا/.test(pageText)),
+          /الشراء متاح قريبًا|اطلب هذه الباقة|اطلب باقتك الآن/.test(pageText)),
       { status: page.status, sample: pageText.slice(0, 120) }
     )
       ? 1
