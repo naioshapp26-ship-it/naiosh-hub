@@ -162,7 +162,7 @@ async function main() {
     const freeRef = claim.json.order && claim.json.order.ref;
     failed += !mark(
       'claim_free_order',
-      claim.status === 200 && claim.json.ok === true && freeRef && claim.json.wallet && claim.json.wallet.free >= 300,
+      claim.status === 200 && claim.json.ok === true && freeRef && claim.json.wallet && claim.json.wallet.free >= 200,
       {
         status: claim.status,
         ref: freeRef,
@@ -184,7 +184,7 @@ async function main() {
 
     const manual = await req('POST', '/api/hub/packages/checkout', {
       token,
-      body: { packageId: 'pack-6000', currency: 'EGP', countryCode: 'EG', method: 'manual_review' },
+      body: { packageId: 'pack-2000', currency: 'EGP', countryCode: 'EG', method: 'manual_review' },
     });
     const paidRef = manual.json.order && manual.json.order.ref;
     failed += !mark('manual_order_no_credit', manual.json.ok && paidRef && manual.json.pendingReview, {
@@ -197,7 +197,7 @@ async function main() {
     // Deny paymob without keys
     const paymobDenied = await req('POST', '/api/hub/packages/checkout', {
       token,
-      body: { packageId: 'pack-6000', currency: 'EGP', method: 'paymob' },
+      body: { packageId: 'pack-2000', currency: 'EGP', method: 'paymob' },
     });
     failed += !mark('paymob_denied_without_merchant', paymobDenied.status === 503 && !paymobDenied.json.ok, {
       status: paymobDenied.status,
@@ -263,7 +263,7 @@ async function main() {
 
     failed += !mark(
       'wallet_survives_restart',
-      me.json.wallet && me.json.wallet.free >= 300 && me.json.wallet.paid === 0,
+      me.json.wallet && me.json.wallet.free >= 200 && me.json.wallet.paid === 0,
       me.json.wallet
     )
       ? 1
@@ -302,7 +302,7 @@ async function main() {
       const me2 = await req('GET', '/api/hub/packages/me', { token });
       failed += !mark(
         'admin_confirm_credits_once',
-        confirm.json.ok && me2.json.wallet && me2.json.wallet.paid >= 6000,
+        confirm.json.ok && me2.json.wallet && me2.json.wallet.paid >= 2000,
         { paid: me2.json.wallet && me2.json.wallet.paid, dup: confirm.json.duplicate }
       )
         ? 1
@@ -324,7 +324,7 @@ async function main() {
       // Failed electronic payment still unavailable
       const stillDenied = await req('POST', '/api/hub/packages/checkout', {
         token,
-        body: { packageId: 'pack-16000', method: 'paymob' },
+        body: { packageId: 'pack-4500', method: 'paymob' },
       });
       failed += !mark('still_no_paymob_without_keys', stillDenied.status === 503, { status: stillDenied.status })
         ? 1

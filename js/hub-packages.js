@@ -99,7 +99,7 @@
       '</strong> نقطة</div>' +
       (state.me.freeClaimed
         ? '<span class="pkg-pill">حصلت على الباقة المجانية</span>'
-        : '<span class="pkg-pill is-ok">يمكنك الحصول على 300 نقطة مجانًا</span>');
+        : '<span class="pkg-pill is-ok">يمكنك الحصول على 200 نقطة مجانًا</span>');
   }
 
   function fillSelects() {
@@ -157,9 +157,9 @@
   function coverageHint(cost) {
     var c = Number(cost) || 0;
     if (c <= 0) return '';
-    if (c <= 300) return 'تكفي لها الباقة المجانية أو أي باقة أعلى.';
-    if (c <= 6000) return 'تناسب باقة 6,000 نقطة أو أعلى.';
-    if (c <= 16000) return 'تناسب باقة 16,000 نقطة.';
+    if (c <= 200) return 'تكفي لها الباقة المجانية أو أي باقة أعلى.';
+    if (c <= 2000) return 'تناسب الباقة الأساس (2,000 نقطة) أو أعلى.';
+    if (c <= 4500) return 'تناسب الباقة الشاملة (4,500 نقطة).';
     return 'قد تحتاج رصيدًا أكبر من باقة واحدة.';
   }
 
@@ -184,7 +184,7 @@
                 ? 'السعر عند الشراء: ' + fmtNum(settle.amount, settle.decimals) + ' ' + settle.currency
                 : 'السعر: ' + fmtNum(p.priceUsd, 2) + ' دولار') +
               '</small></div>';
-        var featured = idx === 1 || p.id === 'pack-6000';
+        var featured = !!p.featured;
         var actionHtml = '';
         if (p.kind === 'free') {
           var claimed = state.me && state.me.freeClaimed;
@@ -333,7 +333,7 @@
         '<a class="btn btn-secondary" href="register-freelancer.html">إنشاء حساب</a>';
     } else if (p.kind === 'free') {
       html +=
-        '<button type="button" class="btn btn-primary" data-claim-free><i class="fas fa-gift"></i> تأكيد الحصول على 300 نقطة</button>';
+        '<button type="button" class="btn btn-primary" data-claim-free><i class="fas fa-gift"></i> تأكيد الحصول على 200 نقطة</button>';
     } else {
       var active = (state.payment && state.payment.activeGatewayIds) || [];
       if (paymentAvailable()) {
@@ -369,7 +369,7 @@
       setFeedback(res.error || 'تعذّر المنح', false);
       return;
     }
-    setFeedback('تم منح 300 نقطة · المرجع ' + (res.order && res.order.ref), true);
+    setFeedback('تم منح 200 نقطة · المرجع ' + (res.order && res.order.ref), true);
     await loadMe();
     renderWallet();
     renderCards();
@@ -498,6 +498,11 @@
       renderServices();
       await refreshQuotes();
       await checkReturnRef();
+      // Coming from a system page: ?package=pack-2000 opens that package directly
+      var pre = new URLSearchParams(location.search).get('package');
+      if (pre && !new URLSearchParams(location.search).get('ref') && state.packages.some(function (p) { return p.id === pre; })) {
+        openCheckout(pre);
+      }
     } catch (err) {
       setFeedback(err.message || 'فشل التحميل', false);
       $('pkg-checkout').classList.add('is-open');

@@ -37,7 +37,7 @@
             <span class="hub-feature-icon"><i class="fas fa-coins"></i></span>
             <h3>اقتصاد النقاط</h3>
           </div>
-          <p>لماذا يبدأ كل حساب بـ 300 نقطة مجانية، وكيف تربط الشحن بالمحفظة داخل هوب.</p>
+          <p>لماذا يبدأ كل حساب بـ 200 نقطة مجانية، وكيف تربط الشحن بالمحفظة داخل هوب.</p>
           <div class="hub-feature-actions">
             <a class="btn btn-primary" href="index.html#charge">إشحن من الرئيسية</a>
             <a class="btn btn-secondary" href="membership.html">العضوية</a>

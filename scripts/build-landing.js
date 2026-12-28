@@ -66,7 +66,7 @@ function page(s, base = 'systems') {
   <link rel="icon" href="/assets/hub-icon-192.png?v=official1" type="image/png" />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="/css/hub-landing.css?v=2" />
+  <link rel="stylesheet" href="/css/hub-landing.css?v=4" />
   <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body class="hub-landing" data-track-view="landing_view" data-track-system="${s.code}" data-system-code="${s.code}">
@@ -149,7 +149,7 @@ ${
     ? `
     <section class="ld-section" id="pricing">
       <h2>الأسعار والباقات</h2>
-      <p class="ld-lead">الأسعار بالريال السعودي وشاملة ضريبة القيمة المضافة.</p>
+      <p class="ld-lead">رصيد نقاط واحد يكفي كل الأنظمة، بلا اشتراك شهري: الرصيد يبقى حتى تستهلك نقاطك. الأسعار بالريال السعودي (الدولار = 3.75 ريال).</p>
       <div class="ld-plans" data-ld-plans data-system="${s.code}">
         <div class="ld-plan ld-plan--ask">
           <h3>اعرف السعر المناسب لمنشأتك</h3>
@@ -193,8 +193,8 @@ ${
     <div>© 2026 نايوش هوب</div>
   </footer>
 
-  <script src="/js/hub-pricing.js?v=1"></script>
-  <script src="/js/hub-landing.js?v=1" defer></script>
+  <script src="/js/hub-pricing.js?v=2"></script>
+  <script src="/js/hub-landing.js?v=2" defer></script>
   <script src="/js/hub-track.js?v=1" defer></script>
 </body>
 </html>

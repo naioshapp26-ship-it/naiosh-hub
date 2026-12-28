@@ -170,9 +170,9 @@ async function main() {
 
     failed += !mark(
       'package_prices_locked',
-      (cat.json.packages || []).some((p) => p.id === 'free-300' && p.points === 300) &&
-        (cat.json.packages || []).some((p) => p.id === 'pack-6000' && p.points === 6000 && p.priceUsd === 15) &&
-        (cat.json.packages || []).some((p) => p.id === 'pack-16000' && p.points === 16000 && p.priceUsd === 35),
+      (cat.json.packages || []).some((p) => p.id === 'free-200' && p.points === 200) &&
+        (cat.json.packages || []).some((p) => p.id === 'pack-2000' && p.points === 2000 && p.priceUsd === 19) &&
+        (cat.json.packages || []).some((p) => p.id === 'pack-4500' && p.points === 4500 && p.priceUsd === 35),
       (cat.json.packages || []).map((p) => ({ id: p.id, points: p.points, priceUsd: p.priceUsd }))
     )
       ? 1
@@ -197,7 +197,7 @@ async function main() {
       claim.status === 200 &&
         claim.json.ok === true &&
         claim.json.wallet &&
-        claim.json.wallet.free >= 300 &&
+        claim.json.wallet.free >= 200 &&
         claim.json.order &&
         claim.json.order.ref,
       {
@@ -222,7 +222,7 @@ async function main() {
     // --- Successful Paymob stub path ---
     const checkout = await req('POST', '/api/hub/packages/checkout', {
       token: client.token,
-      body: { packageId: 'pack-6000', currency: 'EGP', countryCode: 'EG', method: 'paymob' },
+      body: { packageId: 'pack-2000', currency: 'EGP', countryCode: 'EG', method: 'paymob' },
     });
     failed += !mark(
       'paymob_checkout_creates_session',
@@ -262,7 +262,7 @@ async function main() {
     });
     failed += !mark(
       'paymob_success_credits_once',
-      complete.json.ok && complete.json.credited === true && complete.json.wallet && complete.json.wallet.paid >= 6000,
+      complete.json.ok && complete.json.credited === true && complete.json.wallet && complete.json.wallet.paid >= 2000,
       {
         status: complete.status,
         err: complete.json.error,
@@ -284,7 +284,7 @@ async function main() {
       replay.json.ok &&
         (replay.json.duplicate === true || replay.json.credited === true) &&
         meAfterReplay.json.wallet &&
-        meAfterReplay.json.wallet.paid === 6000,
+        meAfterReplay.json.wallet.paid === 2000,
       { paid: meAfterReplay.json.wallet && meAfterReplay.json.wallet.paid, dup: replay.json.duplicate }
     )
       ? 1
@@ -293,7 +293,7 @@ async function main() {
     // Invalid HMAC must not credit a new order
     const checkout2 = await req('POST', '/api/hub/packages/checkout', {
       token: client.token,
-      body: { packageId: 'pack-16000', currency: 'EGP', countryCode: 'EG', method: 'paymob' },
+      body: { packageId: 'pack-4500', currency: 'EGP', countryCode: 'EG', method: 'paymob' },
     });
     const refBad = checkout2.json.order && checkout2.json.order.ref;
     const badHmac = await req('POST', '/api/hub/packages/paymob/webhook?hmac=deadbeef', {
@@ -324,7 +324,7 @@ async function main() {
     const meBad = await req('GET', '/api/hub/packages/me', { token: client.token });
     failed += !mark(
       'invalid_hmac_rejected_no_credit',
-      badHmac.status === 400 && meBad.json.wallet && meBad.json.wallet.paid === 6000,
+      badHmac.status === 400 && meBad.json.wallet && meBad.json.wallet.paid === 2000,
       { status: badHmac.status, paid: meBad.json.wallet && meBad.json.wallet.paid }
     )
       ? 1
@@ -333,7 +333,7 @@ async function main() {
     // Failed payment
     const checkoutFail = await req('POST', '/api/hub/packages/checkout', {
       token: client.token,
-      body: { packageId: 'pack-16000', currency: 'EGP', countryCode: 'EG', method: 'paymob' },
+      body: { packageId: 'pack-4500', currency: 'EGP', countryCode: 'EG', method: 'paymob' },
     });
     const refFail = checkoutFail.json.order && checkoutFail.json.order.ref;
     const failComplete = await req('POST', '/api/hub/packages/paymob/stub-complete', {
@@ -342,7 +342,7 @@ async function main() {
     const meFail = await req('GET', '/api/hub/packages/me', { token: client.token });
     failed += !mark(
       'paymob_failure_no_credit',
-      failComplete.json.failed === true && meFail.json.wallet && meFail.json.wallet.paid === 6000,
+      failComplete.json.failed === true && meFail.json.wallet && meFail.json.wallet.paid === 2000,
       { paid: meFail.json.wallet && meFail.json.wallet.paid, failed: failComplete.json.failed }
     )
       ? 1
@@ -416,7 +416,7 @@ async function main() {
       : 0;
 
     const quoteEgp = await req('POST', '/api/hub/packages/quote', {
-      body: { packageId: 'pack-6000', currency: 'EGP', countryCode: 'EG' },
+      body: { packageId: 'pack-2000', currency: 'EGP', countryCode: 'EG' },
     });
     failed += !mark(
       'usd_to_egp_settlement_quote',
@@ -459,7 +459,7 @@ async function main() {
         ? 1
         : 0;
 
-      // Spend deeper into paid balance so refund of 6000 cannot fully claw (shortfall path)
+      // Spend deeper into paid balance so refund of 2000 cannot fully claw (shortfall path)
       const heavySkus = ['sys-erp', 'sys-law', 'svc-train'];
       for (const id of heavySkus) {
         const item = (market.json.items || []).find((x) => x.id === id);
@@ -476,7 +476,7 @@ async function main() {
         body: { ref: refOk, note: 'اختبار استرداد بعد استخدام جزئي' },
       });
       const meRefund = await req('GET', '/api/hub/packages/me', { token: client.token });
-      const expectPartial = beforeRefund && beforeRefund.total < 6000;
+      const expectPartial = beforeRefund && beforeRefund.total < 2000;
       failed += !mark(
         'refund_after_partial_spend',
         refund.json.ok &&
