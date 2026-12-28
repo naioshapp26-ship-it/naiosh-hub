@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>دليل الأرقام المرجعية | نايوش هوب</title>
+  <title>سجل الأرقام المرجعية | نايوش هوب</title>
   <link rel="icon" href="assets/hub-icon-192.png?v=official1" type="image/png" />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -19,6 +19,17 @@
     .rg-chip { border: 1.5px solid #c9a227; background: transparent; color: #fff; border-radius: 999px; padding: 6px 12px; font: 700 12.5px Cairo, Tahoma, sans-serif; cursor: pointer; }
     .rg-chip[aria-pressed="true"] { background: #c9a227; color: #111827; }
     main { padding: 0 20px 40px; }
+    .rg-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 20px 0; }
+    .rg-tab { border: 1.5px solid #c9a227; background: transparent; color: #e8c766; border-radius: 12px; padding: 8px 14px; font: 700 13px Cairo, Tahoma, sans-serif; cursor: pointer; }
+    .rg-tab b { direction: ltr; }
+    .rg-tab small { opacity: .7; margin-inline-start: 4px; }
+    .rg-tab[aria-selected="true"] { background: #c9a227; color: #111827; }
+    .rg-total { color: #9ca3af; font-size: 13px; align-self: center; }
+    .rg-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 6px; }
+    .rg-card { border: 1px solid #c9a22766; border-radius: 12px; padding: 12px 14px; background: #111827; }
+    .rg-card p { margin: 6px 0 0; color: #cbd5e1; font-size: 13px; line-height: 1.8; }
+    .rg-notice { margin-top: 16px; border: 1px solid #c9a227; border-radius: 12px; padding: 12px 14px; background: #1b1a17; line-height: 1.9; font-size: 13.5px; }
+    td small { color: #9ca3af; direction: ltr; unicode-bidi: isolate; display: inline-block; }
     section h2 { color: #f4d27a; font-size: 16px; margin: 22px 0 8px; display: flex; gap: 8px; align-items: center; }
     section h2 small { color: #9ca3af; font-weight: 600; }
     table { width: 100%; border-collapse: collapse; background: #111827; border-radius: 12px; overflow: hidden; font-size: 13.5px; }
@@ -26,7 +37,7 @@
     th { background: #1b1a17; color: #f4d27a; font-weight: 800; }
     td a { color: #93c5fd; }
     td code { direction: ltr; unicode-bidi: isolate; font-size: 12px; color: #93c5fd; }
-    .rg-id { direction: ltr; display: inline-block; font-weight: 800; padding: 1px 8px; border-radius: 6px; background: #e11d48; color: #fff; border: 0; cursor: copy; font: 800 12px Cairo, Tahoma, sans-serif; }
+    .rg-id { direction: ltr; display: inline-block; padding: 3px 7px; border-radius: 6px; background: #E8C766; color: #1A1400; border: 0; cursor: copy; font: 800 11px/1 ui-monospace, Consolas, monospace; }
     .rg-id[data-k="H"], .rg-id[data-k="C"] { background: #7c3aed; }
     .rg-id[data-k="I"] { background: #0891b2; }
     .rg-id[data-k="N"], .rg-id[data-k="L"], .rg-id[data-k="F"] { background: #ea580c; }
@@ -41,95 +52,109 @@
 </head>
 <body>
   <header class="rg-top">
-    <h1><i class="fas fa-book" aria-hidden="true"></i> دليل الأرقام المرجعية</h1>
+    <h1 data-code="PG-412"><i class="fas fa-book" aria-hidden="true"></i> سجل الأرقام المرجعية</h1>
     <span class="sp"></span>
+    <button type="button" class="rg-chip" id="rg-codes" aria-pressed="false"><i class="fas fa-hashtag" aria-hidden="true"></i> إظهار الأرقام على الشاشة</button>
+    <button type="button" class="rg-chip" id="rg-copy"><i class="fas fa-copy" aria-hidden="true"></i> نسخ السجل</button>
     <a href="dashboard.html"><i class="fas fa-arrow-right" aria-hidden="true"></i> لوحة السوبر أدمن</a>
   </header>
+  <nav class="rg-tabs" id="rg-tabs" role="tablist" aria-label="أنواع الأرقام"></nav>
   <div class="rg-tools">
-    <input type="search" id="rg-q" placeholder="ابحث برقم مرجعي (مثل P-10) أو اسم أو ملف…" aria-label="بحث" />
-    <div id="rg-kinds" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+    <input type="search" id="rg-q" placeholder="ابحث برقم (مثل PG-101 أو IC-01) أو اسم أو ملف…" aria-label="بحث" />
+    <span class="rg-total" id="rg-total"></span>
   </div>
   <main id="rg-main"></main>
-  <div class="rg-toast" id="rg-toast" role="status" aria-live="polite"></div>
-  <script src="js/hub-ref-guide-data.js?v=1"></script>
+  <script src="js/hub-toast.js?v=1"></script>
+  <script src="js/hub-codes-data.js?v=1"></script>
   <script>
   (function () {
     'use strict';
-    var D = window.HUB_REF_GUIDE || {};
-    var SECTIONS = [
-      { key: 'pages', k: 'P', title: 'الصفحات', icon: 'fa-file-lines' },
-      { key: 'systems', k: 'S', title: 'صفحات الأنظمة', icon: 'fa-cubes' },
-      { key: 'home_sections', k: 'H', title: 'أقسام الصفحة الرئيسية', icon: 'fa-house' },
-      { key: 'top_nav', k: 'N', title: 'روابط القائمة العلوية', icon: 'fa-bars' },
-      { key: 'sidebar', k: 'L', title: 'أيقونات القائمة الجانبية', icon: 'fa-table-columns' },
-      { key: 'floating', k: 'F', title: 'الأزرار والأيقونات العائمة', icon: 'fa-circle-dot' },
-      { key: 'components', k: 'C', title: 'المكونات المشتركة', icon: 'fa-puzzle-piece' },
-      { key: 'images', k: 'I', title: 'الصور والشعارات والأيقونات', icon: 'fa-image' }
-    ];
-    var activeKind = '';
+    var D = window.HUB_CODES || {};
+    var TABS = [['pg', 'الصفحات', 'PG'], ['ic', 'الأيقونات', 'IC'], ['sc', 'أقسام الرئيسية', 'SC'], ['fm', 'النماذج', 'FM'], ['rl', 'الأدوار', 'RL'], ['cp', 'المكونات', 'CP'], ['guide', 'دليل الترقيم', '']];
+    var HEADS = {
+      pg: ['الرقم', 'الصفحة', 'المجموعة', 'الملف', 'الرقم القديم'],
+      ic: ['الرقم', 'الأيقونة أو الزر', 'المكان', 'الرقم القديم'],
+      sc: ['الرقم', 'القسم', 'المكان', 'الرقم القديم'],
+      fm: ['الرقم', 'النموذج', 'الصفحة'],
+      rl: ['الرقم', 'الدور', 'رمز الدور في النظام'],
+      cp: ['الرقم', 'المكوّن', 'الملفات', 'الرقم القديم']
+    };
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-    function href(f) {
-      if (!f || /\s/.test(f) || f.indexOf('.') === -1 && f.indexOf('/') === -1) return '';
-      return '/' + String(f).replace(/^\/+/, '');
+    function code(c) { return '<button type="button" class="rg-id" title="انسخ">' + esc(c) + '</button>'; }
+    function link(f) { f = String(f || ''); return /\.html$|^systems\/|^sectors\//.test(f) ? '<a href="/' + esc(f) + '" target="_blank" rel="noopener"><code>' + esc(f) + '</code></a>' : '<code>' + esc(f) + '</code>'; }
+    function cells(k, e) {
+      if (k === 'pg') return [code(e.c), esc(e.t), esc(e.g), link(e.f), '<small>' + esc(e.old || '') + '</small>'];
+      if (k === 'ic' || k === 'sc') return [code(e.c), esc(e.t), esc(e.w || ''), '<small>' + esc(e.old || '') + '</small>'];
+      if (k === 'fm') return [code(e.c), esc(e.t), link(e.f)];
+      if (k === 'rl') return [code(e.c), esc(e.t), '<code>' + esc(e.r) + '</code>'];
+      return [code(e.c), esc(e.t), '<code>' + esc(e.files || '') + '</code>', '<small>' + esc(e.old || '') + '</small>'];
     }
-    function cells(sec, it) {
-      var id = '<button type="button" class="rg-id" data-k="' + sec.k + '" title="انسخ">' + esc(it.id) + '</button>';
-      var name = esc(it.name || '');
-      if (sec.key === 'pages') {
-        var h = href(it.file);
-        return [id, name, esc(it.group || ''), h ? '<a href="' + esc(h) + '" target="_blank" rel="noopener"><code>' + esc(it.file) + '</code></a>' : '<code>' + esc(it.file) + '</code>'];
-      }
-      if (sec.key === 'systems') return [id, name, '<a href="/' + esc(it.file) + '" target="_blank" rel="noopener"><code>' + esc(it.file) + '</code></a>'];
-      if (sec.key === 'home_sections') return [id, name, '<code>' + esc(it.where || '') + '</code>'];
-      if (sec.key === 'components') return [id, name, '<code>' + esc(it.files || '') + '</code>'];
-      if (sec.key === 'images') {
-        var f = String(it.file || '');
-        return [id, '<img class="rg-thumb" loading="lazy" alt="" src="/' + esc(f) + '" />', '<code>' + esc(f) + '</code>'];
-      }
-      var ico = it.icon ? '<i class="fas ' + esc(it.icon) + ' rg-ico" aria-hidden="true"></i> ' : '';
-      return [id, ico + name, '<code>' + esc(it.target || '') + '</code>'];
+    function guide() {
+      var G = [['PG', 'الصفحات', '101+ الرئيسية والصفحات العامة · 201+ الحساب والدخول · 301+ الحجز والشراء والباقات · 401+ الإدارة وغرفة العمليات · 501+ مساحاتي الشخصية · 601+ مركز المعلومات والسياسات والدعم · 701+ البحث · 801+ الأكاديمية · 901+ صفحات التسويق · 951+ صفحات تشغيل الأنظمة'],
+        ['IC', 'الأيقونات والأزرار', '01–13 الترويسة · 14–15 الهيرو · 16–30 القائمة الجانبية للهيرو · 31–35 الأزرار العائمة · 36–37 كل الصفحات · 38–44 لوحة السوبر أدمن'],
+        ['SC', 'أقسام الصفحة الرئيسية', '01–19 بترتيبها في الصفحة الرئيسية (تُدار من إعدادات الصفحة الرئيسية)'],
+        ['FM', 'النماذج', '01–23 نماذج الإدخال (دخول، إنشاء حساب، حجز، دعم، رفع…)'],
+        ['RL', 'الأدوار', '01 السوبر أدمن · 02 المهندسة الرئيسية · 03 المدير · 04 صاحب منصة · 05 العميل · 06 الزائر'],
+        ['CP', 'المكونات المشتركة', '01+ مكونات تعمل في كل الصفحات (الترويسة، المساعد، التنبيهات…)']];
+      return '<div class="rg-guide">' + G.map(function (g) { return '<div class="rg-card"><span class="rg-id">' + g[0] + '</span> <b>' + g[1] + '</b><p>' + g[2] + '</p></div>'; }).join('') + '</div>' +
+        '<div class="rg-notice"><b>كيف تستخدم الأرقام؟</b> فعّل «الرقم المرجعي» من لوحة السوبر أدمن لترى رقم كل عنصر في مكانه، ثم اطلب التعديل بالرقم، مثل: «غيّر نص IC-07» أو «أخفِ SC-05» أو «أضف حقل الجوال إلى FM-02». الأرقام ثابتة ولا تتغير عند إضافة مكونات أو حذفها، والمكون الجديد يأخذ الرقم التالي في مجموعته.</div>';
     }
-    var HEADS = { pages: ['الرقم', 'الاسم', 'المجموعة', 'الملف'], systems: ['الرقم', 'النظام', 'الملف'], home_sections: ['الرقم', 'القسم', 'المكان'], components: ['الرقم', 'المكوّن', 'الملفات'], images: ['الرقم', 'معاينة', 'الملف'] };
-    function render() {
+    var cur = (location.hash || '#pg').slice(1);
+    if (!TABS.some(function (t) { return t[0] === cur; })) cur = 'pg';
+    var tabs = document.getElementById('rg-tabs');
+    function drawTabs() {
+      tabs.innerHTML = TABS.map(function (t) {
+        var n = t[0] === 'guide' ? '' : ' <small>' + (D[t[0]] || []).length + '</small>';
+        return '<button type="button" role="tab" class="rg-tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === cur) + '">' + (t[2] ? '<b>' + t[2] + '</b> ' : '') + t[1] + n + '</button>';
+      }).join('');
+    }
+    function draw() {
+      drawTabs();
       var q = (document.getElementById('rg-q').value || '').trim().toLowerCase();
-      var html = '';
-      SECTIONS.forEach(function (sec) {
-        if (activeKind && activeKind !== sec.k) return;
-        var items = (D[sec.key] || []).filter(function (it) {
-          return !q || JSON.stringify(it).toLowerCase().indexOf(q) !== -1;
-        });
-        if (!items.length) return;
-        var heads = HEADS[sec.key] || ['الرقم', 'الاسم والأيقونة', 'الوجهة'];
-        html += '<section><h2><i class="fas ' + sec.icon + '" aria-hidden="true"></i> ' + sec.title + ' <small>(' + sec.k + ' · ' + items.length + ')</small></h2>' +
-          '<table><thead><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
-          items.map(function (it) {
-            return '<tr' + (it.removed ? ' class="rg-removed"' : '') + '>' + cells(sec, it).map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
-          }).join('') + '</tbody></table></section>';
-      });
-      document.getElementById('rg-main').innerHTML = html || '<p class="rg-empty">لا نتائج.</p>';
+      var total = ['pg', 'ic', 'sc', 'fm', 'rl', 'cp'].reduce(function (a, k) { return a + (D[k] || []).length; }, 0);
+      document.getElementById('rg-total').textContent = 'المجموع: ' + total + ' رقمًا';
+      var main = document.getElementById('rg-main');
+      if (cur === 'guide') { main.innerHTML = guide(); return; }
+      var L = (D[cur] || []).filter(function (e) { return !q || JSON.stringify(e).toLowerCase().indexOf(q) !== -1; });
+      main.innerHTML = L.length ? '<table><thead><tr>' + HEADS[cur].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        L.map(function (e) { return '<tr' + (e.removed ? ' class="rg-removed"' : '') + '>' + cells(cur, e).map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table>' : '<p class="rg-empty">لا نتائج.</p>';
     }
-    var kinds = document.getElementById('rg-kinds');
-    kinds.innerHTML = '<button type="button" class="rg-chip" data-k="" aria-pressed="true">الكل</button>' +
-      SECTIONS.map(function (s) { return '<button type="button" class="rg-chip" data-k="' + s.k + '" aria-pressed="false">' + s.title + ' (' + s.k + ')</button>'; }).join('');
-    kinds.addEventListener('click', function (e) {
-      var b = e.target.closest('.rg-chip'); if (!b) return;
-      activeKind = b.getAttribute('data-k');
-      kinds.querySelectorAll('.rg-chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
-      render();
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('.rg-tab'); if (!b) return;
+      cur = b.getAttribute('data-t'); history.replaceState(null, '', '#' + cur); draw();
     });
-    document.getElementById('rg-q').addEventListener('input', render);
-    var toastT = 0;
+    document.getElementById('rg-q').addEventListener('input', function () {
+      var q = this.value.trim().toUpperCase(), m = q.match(/^(PG|IC|SC|FM|RL|CP)-/);
+      if (m) cur = m[1].toLowerCase();
+      draw();
+    });
     document.getElementById('rg-main').addEventListener('click', function (e) {
       var b = e.target.closest('.rg-id'); if (!b) return;
-      try { navigator.clipboard && navigator.clipboard.writeText(b.textContent); } catch (err) {}
-      var t = document.getElementById('rg-toast'); t.textContent = 'نُسخ ' + b.textContent; t.classList.add('on');
-      clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1200);
+      try { navigator.clipboard.writeText(b.textContent); HubToast.ok('نُسخ الرقم ' + b.textContent); } catch (err) { HubToast.err('لم يتم النسخ'); }
     });
-    var initial = (location.hash || '').replace('#', '').toUpperCase();
-    if (initial) document.getElementById('rg-q').value = initial;
-    render();
+    document.getElementById('rg-copy').addEventListener('click', function () {
+      var out = ['سجل الأرقام المرجعية — نايوش هوب'];
+      TABS.forEach(function (t) { if (t[0] === 'guide') return; out.push('', '# ' + t[1]); (D[t[0]] || []).forEach(function (e) { out.push(e.c + '  ' + e.t + (e.f ? '  (' + e.f + ')' : e.w ? '  (' + e.w + ')' : '')); }); });
+      try { navigator.clipboard.writeText(out.join('\n')).then(function () { HubToast.ok('تم نسخ السجل كاملًا'); }, function () { HubToast.err('لم يتم النسخ'); }); } catch (err) { HubToast.err('لم يتم النسخ'); }
+    });
+    var cb = document.getElementById('rg-codes');
+    function syncCodes() {
+      var on = window.HubCodes && HubCodes.isOn();
+      cb.setAttribute('aria-pressed', on ? 'true' : 'false');
+      cb.innerHTML = '<i class="fas fa-hashtag" aria-hidden="true"></i> ' + (on ? 'إخفاء الأرقام من الشاشة' : 'إظهار الأرقام على الشاشة');
+    }
+    cb.addEventListener('click', function () {
+      if (!window.HubCodes) return;
+      var on = HubCodes.toggle();
+      HubToast.ok(on ? 'أُظهرت الأرقام المرجعية للمكونات' : 'أُخفيت الأرقام المرجعية للمكونات');
+      syncCodes();
+    });
+    document.addEventListener('hub:codes', syncCodes);
+    draw();
+    setTimeout(syncCodes, 0);
   })();
   </script>
-  <script src="js/hub-ref-ids.js?v=2" defer></script>
+  <script src="js/hub-codes.js?v=1" defer></script>
 </body>
 </html>

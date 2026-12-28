@@ -193,7 +193,6 @@ function serveStatic(req, res) {
     'conversions.html',
     'ref-guide.html',
     'home-settings.html',
-    'hub-ref-guide-data.js',
   ]);
   const base = path.basename(filePath).toLowerCase();
   if (adminPages.has(base)) {

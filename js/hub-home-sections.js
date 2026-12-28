@@ -110,7 +110,34 @@
   if (page !== 'index.html' && page !== '') return;
 
   ensureStyle();
+  /* IC-14: أيقونة «إعدادات الهيرو والصفحة الرئيسية» داخل الهيرو (للسوبر أدمن) */
+  function heroGear() {
+    var hero = document.querySelector('section.hero');
+    if (!hero || hero.querySelector('[data-hub-hero-settings]')) return;
+    var u = null;
+    try { u = JSON.parse(localStorage.getItem('hubUser') || sessionStorage.getItem('hubUser') || 'null'); } catch (e) {}
+    var role = String((u && u.role) || '').toLowerCase();
+    if (['super_admin', 'super-admin', 'supreme_leader'].indexOf(role) === -1) return;
+    var a = document.createElement('a');
+    a.href = 'home-settings.html';
+    a.className = 'hub-hero-gear';
+    a.setAttribute('data-hub-hero-settings', '');
+    a.title = 'إعدادات الهيرو والصفحة الرئيسية';
+    a.setAttribute('aria-label', 'إعدادات الهيرو والصفحة الرئيسية');
+    a.innerHTML = '<i class="fas fa-gear" aria-hidden="true"></i><span>إعدادات الرئيسية</span>';
+    if (getComputedStyle(hero).position === 'static') hero.style.position = 'relative';
+    hero.appendChild(a);
+    if (!document.getElementById('hub-hero-gear-style')) {
+      var st = document.createElement('style');
+      st.id = 'hub-hero-gear-style';
+      st.textContent = '.hub-hero-gear{position:absolute;top:14px;left:14px;z-index:30;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;' +
+        'border:1.5px solid #c9a227;background:rgba(17,24,39,.78);color:#e8c766;font:700 12.5px Cairo,Tahoma,sans-serif;text-decoration:none;backdrop-filter:blur(4px)}' +
+        '.hub-hero-gear:hover{background:#c9a227;color:#111}';
+      document.head.appendChild(st);
+    }
+  }
   function start() {
+    heroGear();
     var cached = readCache();
     if (cached) apply(cached);
     load().then(function (hidden) { if (hidden) apply(hidden); });

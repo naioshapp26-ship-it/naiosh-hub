@@ -956,3 +956,7 @@ body.homepage .hub-feature-hero .hub-feature-purpose p {
 .hub-header-tools .hub-hicon.is-spinning i { animation: hub-hicon-spin 0.8s linear infinite; }
 @keyframes hub-hicon-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .hub-header-tools .hub-hicon.is-spinning i { animation-duration: 2s; } }
+@media (max-width: 900px) {
+  header.top-nav .inner { position: relative; }
+  header.top-nav .inner > .hub-header-tools { position: absolute; top: 50%; transform: translateY(-50%); inset-inline-end: 76px; margin: 0; z-index: 5; }
+}

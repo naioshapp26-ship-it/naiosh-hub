@@ -69,7 +69,7 @@
     const tools = document.createElement('span');
     tools.className = 'hub-header-tools';
     tools.innerHTML =
-      '<button type="button" class="hub-hicon" data-hub-refresh title="تحديث الصفحة" aria-label="تحديث الصفحة"><i class="fas fa-rotate" aria-hidden="true"></i></button>' +
+      '<button type="button" class="hub-hicon" data-hub-refresh title="تحديث النظام: تحميل آخر نسخة" aria-label="تحديث النظام"><i class="fas fa-rotate" aria-hidden="true"></i></button>' +
       (isSuperAdmin()
         ? '<a class="hub-hicon" href="home-settings.html" data-hub-home-settings title="إعدادات الصفحة الرئيسية" aria-label="إعدادات الصفحة الرئيسية"><i class="fas fa-gear" aria-hidden="true"></i></a>'
         : '');
@@ -77,15 +77,31 @@
     refresh.addEventListener('click', async () => {
       if (refresh.classList.contains('is-spinning')) return;
       refresh.classList.add('is-spinning');
+      refresh.disabled = true;
       refresh.setAttribute('aria-busy', 'true');
-      refresh.title = 'جارٍ التحديث…';
-      const started = Date.now();
+      refresh.title = 'جارٍ تحديث النظام…';
+      if (window.HubToast) window.HubToast.note('جارٍ تحديث النظام إلى آخر نسخة…');
       try {
         const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
         await Promise.all(regs.map((r) => r.update().catch(() => {})));
       } catch {}
-      setTimeout(() => location.reload(), Math.max(0, 600 - (Date.now() - started)));
+      setTimeout(() => {
+        try {
+          sessionStorage.setItem('hubJustUpdated', '1');
+          const u = new URL(location.href);
+          u.searchParams.set('u', Date.now().toString(36));
+          location.replace(u.toString());
+        } catch {
+          location.reload();
+        }
+      }, 600);
     });
+    try {
+      if (sessionStorage.getItem('hubJustUpdated') === '1') {
+        sessionStorage.removeItem('hubJustUpdated');
+        setTimeout(() => window.HubToast && window.HubToast.ok('تم تحديث النظام إلى آخر نسخة'), 300);
+      }
+    } catch {}
     return tools;
   };
 
@@ -96,8 +112,8 @@
     const auth = inner?.querySelector('.auth-actions');
     if (!inner || !auth) return;
 
-    auth.querySelectorAll('.hub-header-tools').forEach((el) => el.remove());
-    auth.insertBefore(buildTools(), auth.firstChild);
+    inner.querySelectorAll('.hub-header-tools').forEach((el) => el.remove());
+    inner.insertBefore(buildTools(), auth);
 
     removeLegacyOwnershipDropdown(topNav);
     removeLegacyOwnershipDropdown(document);
