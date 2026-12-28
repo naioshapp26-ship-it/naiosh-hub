@@ -34,6 +34,7 @@ const hubSystemSettings = require('./lib/hub-system-settings');
 const hubMarketingCampaigns = require('./lib/hub-marketing-campaigns');
 const hubTasks = require('./lib/hub-tasks');
 const hubEvents = require('./lib/hub-events');
+const hubCompanion = require('./lib/hub-companion');
 const hubConversions = require('./lib/hub-conversions');
 const hubArticles = require('./lib/hub-articles');
 const hubHigherApprovals = require('./lib/hub-higher-approvals');
@@ -312,26 +313,6 @@ async function checkDatabase() {
   }
 }
 
-
-function buildAiAgentReply(message = '', meta = {}) {
-  const q = String(message || '').toLowerCase();
-  const rules = [
-    { keys: ['متجر', 'شراء', 'باقة', 'سعر', 'store'], text: 'افتح متجر المبيعات، اختر المنتج، ثم اشترِ الآن. الأسعار بالدولار مثل 400$.' },
-    { keys: ['غرفة', 'عمليات', 'dashboard'], text: 'غرفة العمليات تحتاج تسجيل دخول، ومنها تدير المتجر والإعلانات والفروع والمؤشرات.' },
-    { keys: ['فرع', 'فروع'], text: 'من صفحة الفروع ابحث بالدولة أو صفِّ حسب النوع ثم اعرض التفاصيل.' },
-    { keys: ['حاضن'], text: 'الحاضنات تربط مشروعك بقطاع ومنصة ومكتب تشغيلي داخل هوب.' },
-    { keys: ['دورة', 'دبلوم', 'أكاديم'], text: 'سجّل الدورات/الدبلومات عبر المتجر ثم ادخل الأكاديمية بعد التفعيل.' },
-    { keys: ['إعلان', 'اعلان'], text: 'استوديو الإعلانات ينشر عروض المنتجات والمنصات حسب المستوى التشغيلي.' },
-    { keys: ['مشروع', 'جانبي'], text: 'محرك المشاريع الجانبية يقترح فرصًا حسب رأس المال والمهارات مع مسار اختبار.' },
-    { keys: ['نظام', 'أنظمة', 'apps', 'fit', 'فيت'], text: 'من الأنظمة أو المواقع الجاهزة افتح النظام المطلوب بعد تفعيل الاشتراك من المتجر.' },
-  ];
-  const hit = rules.find((r) => r.keys.some((k) => q.includes(String(k).toLowerCase())));
-  const base = hit
-    ? hit.text
-    : 'أنا وكيل نايوش هوب: أوجّهك للمتجر والأنظمة والدورات والفروع والحاضنات وغرفة العمليات. اكتب طلبك بوضوح.';
-  const mode = meta.guest ? 'وضع الضيف' : 'وضع مسجّل';
-  return `${base}\n\n(${mode} · صفحة: ${meta.path || '/'})`;
-}
 
 async function requireHubStaffOrReject(req, res, permission = null) {
   try {
@@ -2476,21 +2457,12 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  if (pathname === '/api/ai-agent/chat' && req.method === 'POST') {
-    readBody(req)
-      .then((body) => {
-        const response = buildAiAgentReply(body.message, {
-          guest: !!body.guest,
-          path: body.path || '/',
-        });
-        sendJson(res, 200, { ok: true, response, language: body.language || 'ar' });
-      })
-      .catch((error) => sendJson(res, 400, { ok: false, message: error.message || 'Invalid JSON body' }));
-    return;
-  }
-
-  if (pathname === '/api/ai-agent/chat' && req.method === 'OPTIONS') {
-    sendJson(res, 204, {});
+  if (pathname.startsWith('/api/ai-agent/')) {
+    hubCompanion.handleApi(req, res, pathname, { sendJson, readBody }).catch((error) => {
+      console.error('[companion]', error);
+      if (!res.headersSent) sendJson(res, 500, { ok: false, error: 'تعذّرت الإجابة الآن' });
+      else res.end();
+    });
     return;
   }
 
