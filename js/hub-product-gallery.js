@@ -68,14 +68,20 @@
       </div>`;
   };
 
+  // Visitors go to the system's landing page (features, price, trial); signed-in users open the system directly.
+  const LANDING = { erp: '/systems/erp', 'erp-hr': '/systems/hr', crm: '/systems/crm', academy: '/systems/academy' };
+  const isGuest = () => !(window.HubAuth && window.HubAuth.isLoggedIn && window.HubAuth.isLoggedIn());
+
   const cardHtml = (s, index) => {
-    const href =
-      s.launchCode && window.HubLauncher?.getDirectLaunchUrl
+    const landing = isGuest() ? LANDING[s.id] : '';
+    const href = landing
+      ? landing
+      : s.launchCode && window.HubLauncher?.getDirectLaunchUrl
         ? window.HubLauncher.getDirectLaunchUrl(s.launchCode)
         : s.href;
     const domain = domainOf(s);
     return `<a class="hub-gallery-shot" href="${esc(href)}" data-ready-site="${esc(s.id)}" data-gallery-tag="${esc(s.tag || 'موقع جاهز')}"${
-      s.launchCode ? ` data-launch-code="${esc(s.launchCode)}" data-launch-mode="hub"` : ''
+      s.launchCode && !landing ? ` data-launch-code="${esc(s.launchCode)}" data-launch-mode="hub"` : ''
     }>
       ${visualHtml(s, index)}
       <div class="hub-gallery-copy">
@@ -83,7 +89,7 @@
         <h3>${esc(s.nameAr)}</h3>
         ${domain ? `<div class="hub-gallery-domain" dir="ltr">${esc(domain)}</div>` : ''}
         <p>${esc(s.desc || '')}</p>
-        <span class="hub-gallery-enter"><i class="fas fa-arrow-left"></i> ادخل النظام</span>
+        <span class="hub-gallery-enter"><i class="fas fa-arrow-left"></i> ${landing ? 'التفاصيل والأسعار والتجربة' : 'ادخل النظام'}</span>
       </div>
     </a>`;
   };

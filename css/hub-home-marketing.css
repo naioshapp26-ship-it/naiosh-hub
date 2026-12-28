@@ -1,0 +1,23 @@
+/* Home — one value proposition, one main CTA, systems strip (marketing wave 1) */
+.hero .hero-ctas--main { display: flex; flex-wrap: wrap; gap: 12px; }
+html body.homepage .hero .hero-ctas.hero-ctas--main .hero-cta-pill.hero-cta-main { background: linear-gradient(135deg, #e2c15a, #c9a227) !important; color: #0b1530 !important; font-weight: 900 !important; font-size: 16px !important; padding: 14px 28px !important; box-shadow: 0 12px 28px rgba(201,162,39,.35) !important; }
+html body.homepage .hero .hero-ctas.hero-ctas--main .hero-cta-pill.hero-cta-demo { background: transparent !important; color: #fff !important; border: 2px solid rgba(255,255,255,.85) !important; font-size: 15px !important; padding: 12px 24px !important; box-shadow: none !important; }
+.hero .hero-benefits { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px 18px; color: #fff; font-weight: 700; }
+.hero .hero-benefits i { color: #e2c15a; margin-inline-end: 6px; }
+.hub-systems-strip { padding: 36px 0 12px; }
+.hub-systems-strip h2 { margin: 0 0 4px; font-size: 1.6rem; font-weight: 900; color: #0b1530; }
+.hub-systems-strip > .container > p { margin: 0 0 18px; color: #6b7280; font-weight: 700; }
+.hub-systems-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.hub-systems-grid a { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 16px; background: #fff; border: 1px solid #ece7d6; border-top: 4px solid #c9a227; text-decoration: none; color: #1f2937; box-shadow: 0 8px 20px rgba(11,21,48,.05); transition: transform .15s, box-shadow .15s; }
+.hub-systems-grid a:hover { transform: translateY(-2px); box-shadow: 0 14px 30px rgba(11,21,48,.1); }
+.hub-systems-grid i { font-size: 1.4rem; color: #c9a227; background: #0b1530; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; margin-bottom: 6px; }
+.hub-systems-grid strong { color: #0b1530; font-size: 1.05rem; }
+.hub-systems-grid span { color: #6b7280; font-size: .9rem; }
+.hub-quick-links { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin-top: 18px; font-size: .9rem; }
+.hub-quick-links span { color: #6b7280; font-weight: 700; }
+.hub-quick-links a { color: #0b1530; font-weight: 700; text-decoration: none; border-bottom: 1px dashed #c9a227; }
+@media (max-width: 1000px) { .hub-systems-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .hub-systems-grid { grid-template-columns: 1fr; } }
+body.dark-mode .hub-systems-strip h2 { color: #fff; }
+body.dark-mode .hub-systems-grid a { background: #111827; border-color: #374151; color: #e5e7eb; }
+body.dark-mode .hub-systems-grid strong, body.dark-mode .hub-quick-links a { color: #f3f4f6; }
