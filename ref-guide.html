@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>سجل الأرقام المرجعية | نايوش هوب</title>
+  <link rel="icon" href="assets/hub-icon-192.png?v=official1" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body { margin: 0; font-family: Cairo, Tahoma, sans-serif; background: #0b1020; color: #e5e7eb; }
+    .rg-top { position: sticky; top: 0; z-index: 5; background: #0b1020; border-bottom: 1px solid #c9a227; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .rg-top h1 { margin: 0; font-size: 20px; color: #f4d27a; display: flex; gap: 8px; align-items: center; }
+    .rg-top .sp { flex: 1; }
+    .rg-top a { color: #f4d27a; text-decoration: none; font-weight: 700; font-size: 13px; }
+    .rg-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; }
+    .rg-tools input { flex: 1 1 260px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid #c9a227; background: #111827; color: #fff; font: inherit; }
+    .rg-chip { border: 1.5px solid #c9a227; background: transparent; color: #fff; border-radius: 999px; padding: 6px 12px; font: 700 12.5px Cairo, Tahoma, sans-serif; cursor: pointer; }
+    .rg-chip[aria-pressed="true"] { background: #c9a227; color: #111827; }
+    main { padding: 0 20px 40px; }
+    .rg-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 20px 0; }
+    .rg-tab { border: 1.5px solid #c9a227; background: transparent; color: #e8c766; border-radius: 12px; padding: 8px 14px; font: 700 13px Cairo, Tahoma, sans-serif; cursor: pointer; }
+    .rg-tab b { direction: ltr; }
+    .rg-tab small { opacity: .7; margin-inline-start: 4px; }
+    .rg-tab[aria-selected="true"] { background: #c9a227; color: #111827; }
+    .rg-total { color: #9ca3af; font-size: 13px; align-self: center; }
+    .rg-guide { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; margin-top: 6px; }
+    .rg-card { border: 1px solid #c9a22766; border-radius: 12px; padding: 12px 14px; background: #111827; }
+    .rg-card p { margin: 6px 0 0; color: #cbd5e1; font-size: 13px; line-height: 1.8; }
+    .rg-notice { margin-top: 16px; border: 1px solid #c9a227; border-radius: 12px; padding: 12px 14px; background: #1b1a17; line-height: 1.9; font-size: 13.5px; }
+    td small { color: #9ca3af; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    section h2 { color: #f4d27a; font-size: 16px; margin: 22px 0 8px; display: flex; gap: 8px; align-items: center; }
+    section h2 small { color: #9ca3af; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; background: #111827; border-radius: 12px; overflow: hidden; font-size: 13.5px; }
+    th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #1f2937; vertical-align: middle; }
+    th { background: #1b1a17; color: #f4d27a; font-weight: 800; }
+    td a { color: #93c5fd; }
+    td code { direction: ltr; unicode-bidi: isolate; font-size: 12px; color: #93c5fd; }
+    .rg-id { direction: ltr; display: inline-block; padding: 3px 7px; border-radius: 6px; background: #E8C766; color: #1A1400; border: 0; cursor: copy; font: 800 11px/1 ui-monospace, Consolas, monospace; }
+    .rg-id[data-k="H"], .rg-id[data-k="C"] { background: #7c3aed; }
+    .rg-id[data-k="I"] { background: #0891b2; }
+    .rg-id[data-k="N"], .rg-id[data-k="L"], .rg-id[data-k="F"] { background: #ea580c; }
+    .rg-ico { color: #f4d27a; width: 18px; text-align: center; }
+    .rg-thumb { width: 40px; height: 40px; object-fit: contain; background: #fff1; border-radius: 6px; }
+    .rg-removed td { opacity: .5; text-decoration: line-through; }
+    .rg-empty { color: #9ca3af; padding: 20px; text-align: center; }
+    .rg-toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #c9a227; color: #111827; font-weight: 800; padding: 6px 14px; border-radius: 10px; opacity: 0; transition: opacity .2s; }
+    .rg-toast.on { opacity: 1; }
+    .rg-deny { padding: 60px 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="rg-top">
+    <h1 data-code="PG-412"><i class="fas fa-book" aria-hidden="true"></i> سجل الأرقام المرجعية</h1>
+    <span class="sp"></span>
+    <button type="button" class="rg-chip" id="rg-codes" aria-pressed="false"><i class="fas fa-hashtag" aria-hidden="true"></i> إظهار الأرقام على الشاشة</button>
+    <button type="button" class="rg-chip" id="rg-copy"><i class="fas fa-copy" aria-hidden="true"></i> نسخ السجل</button>
+    <a href="dashboard.html"><i class="fas fa-arrow-right" aria-hidden="true"></i> لوحة السوبر أدمن</a>
+  </header>
+  <nav class="rg-tabs" id="rg-tabs" role="tablist" aria-label="أنواع الأرقام"></nav>
+  <div class="rg-tools">
+    <input type="search" id="rg-q" placeholder="ابحث برقم (مثل PG-101 أو IC-01) أو اسم أو ملف…" aria-label="بحث" />
+    <span class="rg-total" id="rg-total"></span>
+  </div>
+  <main id="rg-main"></main>
+  <script src="js/hub-toast.js?v=1"></script>
+  <script src="js/hub-codes-data.js?v=1"></script>
+  <script>
+  (function () {
+    'use strict';
+    var D = window.HUB_CODES || {};
+    var TABS = [['pg', 'الصفحات', 'PG'], ['ic', 'الأيقونات', 'IC'], ['sc', 'أقسام الرئيسية', 'SC'], ['fm', 'النماذج', 'FM'], ['rl', 'الأدوار', 'RL'], ['cp', 'المكونات', 'CP'], ['guide', 'دليل الترقيم', '']];
+    var HEADS = {
+      pg: ['الرقم', 'الصفحة', 'المجموعة', 'الملف', 'الرقم القديم'],
+      ic: ['الرقم', 'الأيقونة أو الزر', 'المكان', 'الرقم القديم'],
+      sc: ['الرقم', 'القسم', 'المكان', 'الرقم القديم'],
+      fm: ['الرقم', 'النموذج', 'الصفحة'],
+      rl: ['الرقم', 'الدور', 'رمز الدور في النظام'],
+      cp: ['الرقم', 'المكوّن', 'الملفات', 'الرقم القديم']
+    };
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function code(c) { return '<button type="button" class="rg-id" title="انسخ">' + esc(c) + '</button>'; }
+    function link(f) { f = String(f || ''); return /\.html$|^systems\/|^sectors\//.test(f) ? '<a href="/' + esc(f) + '" target="_blank" rel="noopener"><code>' + esc(f) + '</code></a>' : '<code>' + esc(f) + '</code>'; }
+    function cells(k, e) {
+      if (k === 'pg') return [code(e.c), esc(e.t), esc(e.g), link(e.f), '<small>' + esc(e.old || '') + '</small>'];
+      if (k === 'ic' || k === 'sc') return [code(e.c), esc(e.t), esc(e.w || ''), '<small>' + esc(e.old || '') + '</small>'];
+      if (k === 'fm') return [code(e.c), esc(e.t), link(e.f)];
+      if (k === 'rl') return [code(e.c), esc(e.t), '<code>' + esc(e.r) + '</code>'];
+      return [code(e.c), esc(e.t), '<code>' + esc(e.files || '') + '</code>', '<small>' + esc(e.old || '') + '</small>'];
+    }
+    function guide() {
+      var G = [['PG', 'الصفحات', '101+ الرئيسية والصفحات العامة · 201+ الحساب والدخول · 301+ الحجز والشراء والباقات · 401+ الإدارة وغرفة العمليات · 501+ مساحاتي الشخصية · 601+ مركز المعلومات والسياسات والدعم · 701+ البحث · 801+ الأكاديمية · 901+ صفحات التسويق · 951+ صفحات تشغيل الأنظمة'],
+        ['IC', 'الأيقونات والأزرار', '01–13 الترويسة · 14–15 الهيرو · 16–30 القائمة الجانبية للهيرو · 31–35 الأزرار العائمة · 36–37 كل الصفحات · 38–44 لوحة السوبر أدمن'],
+        ['SC', 'أقسام الصفحة الرئيسية', '01–19 بترتيبها في الصفحة الرئيسية (تُدار من إعدادات الصفحة الرئيسية)'],
+        ['FM', 'النماذج', '01–23 نماذج الإدخال (دخول، إنشاء حساب، حجز، دعم، رفع…)'],
+        ['RL', 'الأدوار', '01 السوبر أدمن · 02 المهندسة الرئيسية · 03 المدير · 04 صاحب منصة · 05 العميل · 06 الزائر'],
+        ['CP', 'المكونات المشتركة', '01+ مكونات تعمل في كل الصفحات (الترويسة، المساعد، التنبيهات…)']];
+      return '<div class="rg-guide">' + G.map(function (g) { return '<div class="rg-card"><span class="rg-id">' + g[0] + '</span> <b>' + g[1] + '</b><p>' + g[2] + '</p></div>'; }).join('') + '</div>' +
+        '<div class="rg-notice"><b>كيف تستخدم الأرقام؟</b> فعّل «الرقم المرجعي» من لوحة السوبر أدمن لترى رقم كل عنصر في مكانه، ثم اطلب التعديل بالرقم، مثل: «غيّر نص IC-07» أو «أخفِ SC-05» أو «أضف حقل الجوال إلى FM-02». الأرقام ثابتة ولا تتغير عند إضافة مكونات أو حذفها، والمكون الجديد يأخذ الرقم التالي في مجموعته.</div>';
+    }
+    var cur = (location.hash || '#pg').slice(1);
+    if (!TABS.some(function (t) { return t[0] === cur; })) cur = 'pg';
+    var tabs = document.getElementById('rg-tabs');
+    function drawTabs() {
+      tabs.innerHTML = TABS.map(function (t) {
+        var n = t[0] === 'guide' ? '' : ' <small>' + (D[t[0]] || []).length + '</small>';
+        return '<button type="button" role="tab" class="rg-tab" data-t="' + t[0] + '" aria-selected="' + (t[0] === cur) + '">' + (t[2] ? '<b>' + t[2] + '</b> ' : '') + t[1] + n + '</button>';
+      }).join('');
+    }
+    function draw() {
+      drawTabs();
+      var q = (document.getElementById('rg-q').value || '').trim().toLowerCase();
+      var total = ['pg', 'ic', 'sc', 'fm', 'rl', 'cp'].reduce(function (a, k) { return a + (D[k] || []).length; }, 0);
+      document.getElementById('rg-total').textContent = 'المجموع: ' + total + ' رقمًا';
+      var main = document.getElementById('rg-main');
+      if (cur === 'guide') { main.innerHTML = guide(); return; }
+      var L = (D[cur] || []).filter(function (e) { return !q || JSON.stringify(e).toLowerCase().indexOf(q) !== -1; });
+      main.innerHTML = L.length ? '<table><thead><tr>' + HEADS[cur].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        L.map(function (e) { return '<tr' + (e.removed ? ' class="rg-removed"' : '') + '>' + cells(cur, e).map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') +
+        '</tbody></table>' : '<p class="rg-empty">لا نتائج.</p>';
+    }
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('.rg-tab'); if (!b) return;
+      cur = b.getAttribute('data-t'); history.replaceState(null, '', '#' + cur); draw();
+    });
+    document.getElementById('rg-q').addEventListener('input', function () {
+      var q = this.value.trim().toUpperCase(), m = q.match(/^(PG|IC|SC|FM|RL|CP)-/);
+      if (m) cur = m[1].toLowerCase();
+      draw();
+    });
+    document.getElementById('rg-main').addEventListener('click', function (e) {
+      var b = e.target.closest('.rg-id'); if (!b) return;
+      try { navigator.clipboard.writeText(b.textContent); HubToast.ok('نُسخ الرقم ' + b.textContent); } catch (err) { HubToast.err('لم يتم النسخ'); }
+    });
+    document.getElementById('rg-copy').addEventListener('click', function () {
+      var out = ['سجل الأرقام المرجعية — نايوش هوب'];
+      TABS.forEach(function (t) { if (t[0] === 'guide') return; out.push('', '# ' + t[1]); (D[t[0]] || []).forEach(function (e) { out.push(e.c + '  ' + e.t + (e.f ? '  (' + e.f + ')' : e.w ? '  (' + e.w + ')' : '')); }); });
+      try { navigator.clipboard.writeText(out.join('\n')).then(function () { HubToast.ok('تم نسخ السجل كاملًا'); }, function () { HubToast.err('لم يتم النسخ'); }); } catch (err) { HubToast.err('لم يتم النسخ'); }
+    });
+    var cb = document.getElementById('rg-codes');
+    function syncCodes() {
+      var on = window.HubCodes && HubCodes.isOn();
+      cb.setAttribute('aria-pressed', on ? 'true' : 'false');
+      cb.innerHTML = '<i class="fas fa-hashtag" aria-hidden="true"></i> ' + (on ? 'إخفاء الأرقام من الشاشة' : 'إظهار الأرقام على الشاشة');
+    }
+    cb.addEventListener('click', function () {
+      if (!window.HubCodes) return;
+      var on = HubCodes.toggle();
+      HubToast.ok(on ? 'أُظهرت الأرقام المرجعية للمكونات' : 'أُخفيت الأرقام المرجعية للمكونات');
+      syncCodes();
+    });
+    document.addEventListener('hub:codes', syncCodes);
+    draw();
+    setTimeout(syncCodes, 0);
+  })();
+  </script>
+  <script src="js/hub-codes.js?v=1" defer></script>
+</body>
+</html>

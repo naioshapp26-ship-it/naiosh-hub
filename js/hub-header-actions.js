@@ -54,12 +54,66 @@
     root?.querySelectorAll('[data-ownership-dropdown], [data-naiosh-ownership-menu]').forEach((el) => el.remove());
   };
 
+  const SUPER_ROLES = ['super_admin', 'super-admin', 'supreme_leader'];
+  const isSuperAdmin = () => {
+    try {
+      const u = JSON.parse(localStorage.getItem('hubUser') || sessionStorage.getItem('hubUser') || 'null');
+      return !!u && (SUPER_ROLES.includes(String(u.role || '').toLowerCase()) || String(u.roleCode || '').toUpperCase() === 'SUPER_ADMIN');
+    } catch {
+      return false;
+    }
+  };
+
+  /** Refresh button (spins while the page reloads) + home page settings (super admin only). */
+  const buildTools = () => {
+    const tools = document.createElement('span');
+    tools.className = 'hub-header-tools';
+    tools.innerHTML =
+      '<button type="button" class="hub-hicon" data-hub-refresh title="تحديث النظام: تحميل آخر نسخة" aria-label="تحديث النظام"><i class="fas fa-rotate" aria-hidden="true"></i></button>' +
+      (isSuperAdmin()
+        ? '<a class="hub-hicon" href="home-settings.html" data-hub-home-settings title="إعدادات الصفحة الرئيسية" aria-label="إعدادات الصفحة الرئيسية"><i class="fas fa-gear" aria-hidden="true"></i></a>'
+        : '');
+    const refresh = tools.querySelector('[data-hub-refresh]');
+    refresh.addEventListener('click', async () => {
+      if (refresh.classList.contains('is-spinning')) return;
+      refresh.classList.add('is-spinning');
+      refresh.disabled = true;
+      refresh.setAttribute('aria-busy', 'true');
+      refresh.title = 'جارٍ تحديث النظام…';
+      if (window.HubToast) window.HubToast.note('جارٍ تحديث النظام إلى آخر نسخة…');
+      try {
+        const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      } catch {}
+      setTimeout(() => {
+        try {
+          sessionStorage.setItem('hubJustUpdated', '1');
+          const u = new URL(location.href);
+          u.searchParams.set('u', Date.now().toString(36));
+          location.replace(u.toString());
+        } catch {
+          location.reload();
+        }
+      }, 600);
+    });
+    try {
+      if (sessionStorage.getItem('hubJustUpdated') === '1') {
+        sessionStorage.removeItem('hubJustUpdated');
+        setTimeout(() => window.HubToast && window.HubToast.ok('تم تحديث النظام إلى آخر نسخة'), 300);
+      }
+    } catch {}
+    return tools;
+  };
+
   const inject = () => {
     const topNav = document.querySelector('header.top-nav');
     const inner = topNav?.querySelector('.inner');
     const navLinks = inner?.querySelector('.nav-links');
     const auth = inner?.querySelector('.auth-actions');
     if (!inner || !auth) return;
+
+    inner.querySelectorAll('.hub-header-tools').forEach((el) => el.remove());
+    inner.insertBefore(buildTools(), auth);
 
     removeLegacyOwnershipDropdown(topNav);
     removeLegacyOwnershipDropdown(document);

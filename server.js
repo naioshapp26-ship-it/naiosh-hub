@@ -35,6 +35,7 @@ const hubMarketingCampaigns = require('./lib/hub-marketing-campaigns');
 const hubTasks = require('./lib/hub-tasks');
 const hubEvents = require('./lib/hub-events');
 const hubConversions = require('./lib/hub-conversions');
+const hubHomeSettings = require('./lib/hub-home-settings');
 const hubArticles = require('./lib/hub-articles');
 const hubHigherApprovals = require('./lib/hub-higher-approvals');
 
@@ -190,6 +191,8 @@ function serveStatic(req, res) {
     'hub-capabilities.html',
     'hub-checklist.js',
     'conversions.html',
+    'ref-guide.html',
+    'home-settings.html',
   ]);
   const base = path.basename(filePath).toLowerCase();
   if (adminPages.has(base)) {
@@ -359,6 +362,14 @@ async function handleHubApi(req, res, pathname) {
   if (req.method === 'OPTIONS') {
     sendJson(res, 204, {});
     return true;
+  }
+
+  if (pathname === '/api/hub/home-settings') {
+    return hubHomeSettings.handleApi(req, res, pathname, {
+      sendJson,
+      readBody,
+      requireStaff: requireHubStaffOrReject,
+    });
   }
 
   if (pathname === '/api/hub/track' || pathname === '/api/hub/track/summary') {

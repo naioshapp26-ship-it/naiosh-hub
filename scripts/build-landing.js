@@ -196,6 +196,9 @@ ${
   <script src="/js/hub-pricing.js?v=3"></script>
   <script src="/js/hub-landing.js?v=2" defer></script>
   <script src="/js/hub-track.js?v=1" defer></script>
+  <script src="/js/hub-toast.js?v=1"></script>
+  <script src="/js/hub-codes-data.js?v=1" defer></script>
+  <script src="/js/hub-codes.js?v=1" defer></script>
 </body>
 </html>
 `;
