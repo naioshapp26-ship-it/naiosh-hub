@@ -21,3 +21,9 @@ html body.homepage .hero .hero-ctas.hero-ctas--main .hero-cta-pill.hero-cta-demo
 body.dark-mode .hub-systems-strip h2 { color: #fff; }
 body.dark-mode .hub-systems-grid a { background: #111827; border-color: #374151; color: #e5e7eb; }
 body.dark-mode .hub-systems-grid strong, body.dark-mode .hub-quick-links a { color: #f3f4f6; }
+.hub-sectors-title { margin: 22px 0 10px; font-size: 1.15rem; font-weight: 900; color: #0b1530; }
+.hub-sectors-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.hub-sectors-row a { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; background: #0b1530; color: #fff; font-weight: 800; text-decoration: none; }
+.hub-sectors-row a i { color: #e2c15a; }
+.hub-sectors-row a:hover { background: #14214a; }
+body.dark-mode .hub-sectors-title { color: #fff; }

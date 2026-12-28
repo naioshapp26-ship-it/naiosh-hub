@@ -163,11 +163,11 @@ function serveStatic(req, res) {
     return send(res, 403, 'Forbidden');
   }
 
-  // Clean marketing URLs: /systems/erp → landing/erp.html (the /systems/*.html launchers stay as they are)
+  // Clean marketing URLs: /systems/erp → landing/erp.html, /sectors/clinics → landing/sector-clinics.html (the /systems/*.html launchers stay as they are)
   {
-    const m = /^\/systems\/([a-z0-9-]+)\/?$/.exec(pathname);
+    const m = /^\/(systems|sectors)\/([a-z0-9-]+)\/?$/.exec(pathname);
     if (m) {
-      const landing = path.join(ROOT, 'landing', `${m[1]}.html`);
+      const landing = path.join(ROOT, 'landing', `${m[1] === 'sectors' ? 'sector-' : ''}${m[2]}.html`);
       if (fs.existsSync(landing)) {
         return streamFile(landing, res, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' }, false);
       }
