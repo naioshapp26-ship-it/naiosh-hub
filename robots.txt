@@ -1,4 +1,13 @@
 User-agent: *
 Allow: /
+Disallow: /dashboard.html
+Disallow: /hub-capabilities.html
+Disallow: /roles-permissions.html
+Disallow: /search-admin.html
+Disallow: /rent-admin.html
+Disallow: /ops-catalog-admin.html
+Disallow: /side-project-registrations.html
+Disallow: /admin-bootstrap.html
+Disallow: /api/
 
 Sitemap: https://www.naioshhub.com/sitemap.xml

@@ -240,6 +240,23 @@
       form.style.display = 'none';
     }
 
+    // Visitors don't see the 5-step upload wizard — only an invitation to sign in / open an account.
+    if (!isLoggedIn() && !state.submissionId && !state.requestId) {
+      var next = encodeURIComponent('store.html' + (location.hash || ''));
+      wrap.innerHTML =
+        '<div class="su-wizard su-guest-gate">' +
+          '<section class="su-card" style="text-align:center">' +
+            '<h3>هل لديك منتج أو خدمة تريد بيعها عبر نايوش؟</h3>' +
+            '<p class="su-hint">سجّل الدخول أو أنشئ حسابًا مجانيًا لإضافة منتجك وإرساله للمراجعة.</p>' +
+            '<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px">' +
+              '<a class="btn btn-primary" href="login.html?next=' + next + '">تسجيل الدخول</a>' +
+              '<a class="btn btn-outline" href="create-account.html?next=' + next + '">إنشاء حساب</a>' +
+            '</div>' +
+          '</section>' +
+        '</div>';
+      return true;
+    }
+
     wrap.innerHTML = buildWizardHtml();
     bindWizard(wrap);
     return true;

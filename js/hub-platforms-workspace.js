@@ -623,9 +623,9 @@
       '<p><strong>هل تحتاج صلاحية؟</strong><br>' +
       (st.key === 'open' ? 'لا — متاحة لك حالياً.' : st.key === 'soon' ? 'غير متاحة بعد.' : 'نعم — يلزم طلب وصول وموافقة.') +
       '</p>' +
-      '<p><strong>مرتبطة بحسابك؟</strong><br>' +
-      (linked ? 'نعم' : 'لا') +
-      '</p>' +
+      (isLoggedIn()
+        ? '<p><strong>مرتبطة بحسابك؟</strong><br>' + (linked ? 'نعم' : 'لا') + '</p>'
+        : '') +
       (href
         ? '<p><strong>رابط المنصة</strong><br><span dir="ltr">' + esc(href) + '</span></p>'
         : '') +
@@ -785,11 +785,11 @@
       '<h1>' +
       esc(PAGE_TITLE) +
       '</h1>' +
-      '<p>اكتشف منصات نايوش هوب 360، تعرّف على وظيفة كل منصة، وادخل إلى الأدوات والخدمات المرتبطة بحسابك من مكان واحد.</p>' +
+      '<p>اكتشف منصات نايوش هوب، وتعرّف على وظيفة كل منصة، وفعّل ما تحتاجه منشأتك من حساب واحد.</p>' +
       '</div>' +
       '<div class="plt-ws-head-actions">' +
       '<button type="button" class="plt-ws-btn primary" data-plt-scroll="platforms-catalog">استكشف المنصات</button>' +
-      '<button type="button" class="plt-ws-btn ghost" data-plt-scroll="platforms-mine">منصاتي</button>' +
+      (isLoggedIn() ? '<button type="button" class="plt-ws-btn ghost" data-plt-scroll="platforms-mine">منصاتي</button>' : '') +
       '<button type="button" class="plt-ws-btn ghost" data-plt-add-open><i class="fas fa-plus"></i> طلب إضافة منصة</button>' +
       '</div></section>' +
       '<section class="plt-ws-section" id="platforms-howto">' +
@@ -808,13 +808,15 @@
       '<button type="button" data-plt-scroll="platforms-browse">' +
       esc(catCount) +
       ' تصنيفات</button>' +
-      '<span>·</span>' +
-      '<button type="button" data-plt-scroll="platforms-mine">' +
-      esc(mine.length) +
-      ' منصة مرتبطة بحسابك</button>' +
+      (isLoggedIn()
+        ? '<span>·</span>' +
+          '<button type="button" data-plt-scroll="platforms-mine">' +
+          esc(mine.length) +
+          ' منصة مرتبطة بحسابك</button>'
+        : '') +
       '</section>' +
       '<nav class="plt-ws-nav" aria-label="تنقل سريع">' +
-      '<button type="button" data-plt-scroll="platforms-mine">منصاتي</button>' +
+      (isLoggedIn() ? '<button type="button" data-plt-scroll="platforms-mine">منصاتي</button>' : '') +
       '<button type="button" data-plt-scroll="platforms-catalog">استكشف المنصات</button>' +
       '<button type="button" data-plt-scroll="platforms-browse">التصنيفات</button>' +
       '<button type="button" data-plt-scroll="platforms-request">طلب منصة</button>' +
@@ -830,7 +832,7 @@
       '<p class="plt-ws-hint">مثال: نظام موارد، علاقات عملاء، إدارة مشاريع، تجارة إلكترونية...</p>' +
       tabsHtml(FRIENDLY_TABS, ui.friendlyTab) +
       '</section>' +
-      '<section class="plt-ws-section" id="platforms-mine">' +
+      '<section class="plt-ws-section" id="platforms-mine"' + (isLoggedIn() ? '' : ' hidden') + '>' +
       '<h2>منصاتي</h2>' +
       '<p class="plt-ws-lead">المنصات التي تستطيع استخدامها الآن من حسابك.</p>' +
       '<div class="plt-ws-cards">' +

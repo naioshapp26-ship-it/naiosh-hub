@@ -1,0 +1,27 @@
+/* Public company pages (about / refund / SLA) — Naiosh navy + gold */
+:root { --hl-navy: #0b1530; --hl-gold: #c9a227; --hl-gold-soft: #f6efd6; --hl-ink: #1f2937; }
+* { box-sizing: border-box; }
+body.hub-legal { margin: 0; font-family: 'Cairo', system-ui, sans-serif; background: #f7f7f5; color: var(--hl-ink); line-height: 1.9; }
+.hl-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 14px 24px; background: var(--hl-navy); }
+.hl-brand { display: flex; align-items: center; gap: 10px; color: #fff; font-weight: 800; font-size: 1.15rem; text-decoration: none; }
+.hl-brand img { border-radius: 8px; }
+.hl-nav { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+.hl-nav a { color: #e5e7eb; text-decoration: none; font-weight: 700; }
+.hl-nav a:hover { color: var(--hl-gold); }
+.hl-nav .hl-cta { background: var(--hl-gold); color: var(--hl-navy); padding: 8px 16px; border-radius: 10px; }
+.hl-nav .hl-cta:hover { color: var(--hl-navy); filter: brightness(1.05); }
+.hl-main { max-width: 820px; margin: 0 auto; padding: 40px 20px 60px; }
+.hl-main h1 { margin: 0; font-size: 2rem; font-weight: 800; color: var(--hl-navy); }
+.hl-sub { margin: 4px 0 24px; color: #6b7280; font-weight: 700; }
+.hl-card { background: #fff; border: 1px solid #ece7d6; border-top: 4px solid var(--hl-gold); border-radius: 16px; padding: 28px 30px; box-shadow: 0 8px 24px rgba(11,21,48,.05); }
+.hl-card h2 { margin: 22px 0 6px; font-size: 1.2rem; color: var(--hl-navy); }
+.hl-card h2:first-child { margin-top: 0; }
+.hl-card p, .hl-card li { margin: 0 0 8px; }
+.hl-card ul { padding-inline-start: 22px; margin: 0 0 8px; }
+.hl-card a { color: #8a6d12; font-weight: 700; }
+.hl-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px !important; }
+.hl-btn { display: inline-block; background: var(--hl-gold); color: var(--hl-navy) !important; padding: 10px 20px; border-radius: 12px; font-weight: 800; text-decoration: none; }
+.hl-btn.ghost { background: transparent; border: 2px solid var(--hl-navy); }
+.hl-links { margin-top: 22px; text-align: center; color: #9ca3af; }
+.hl-links a { color: var(--hl-navy); font-weight: 700; text-decoration: none; }
+@media (max-width: 600px) { .hl-card { padding: 20px; } .hl-main h1 { font-size: 1.6rem; } }
