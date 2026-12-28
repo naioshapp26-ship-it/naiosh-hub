@@ -1,336 +1,524 @@
 /**
- * وكيل الذكاء الاصطناعي — بنفس تجربة نايوش فيت:
- * زر روبوت عائم · بوابة دخول/ضيف · دردشة توجيه العميل داخل هوب.
+ * القرين الذكي — زر عائم في كل صفحات هوب: محادثة مكتوبة وصوتية.
+ * الإجابات والصوت من الخادم (lib/hub-companion.js). السؤال الصوتي عبر تعرّف الكلام في المتصفح.
  */
 (() => {
   'use strict';
 
   if (window.__hubAiAssistantMounted) return;
 
-  const LOGIN_HREF = 'login.html';
-  const ASSET_PREFIX = (() => {
-    const path = (window.location.pathname || '').replace(/\\/g, '/');
-    return path.includes('/systems/') ? '../' : '';
-  })();
+  const NAME = 'القرين الذكي';
+  const STORE_KEY = 'hubCompanionChat';
+  const SUGGESTIONS = ['شو هو نايوش هوب؟', 'كم سعر الباقات؟', 'أي نظام يناسب منشأتي؟'];
+  const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  const KNOWLEDGE = [
-    {
-      keys: ['متجر', 'شراء', 'باقة', 'سعر', 'store', 'اشتر'],
-      reply:
-        'للشراء من متجر المبيعات: افتح «المتجر» من القائمة، اختر المنتج أو الخدمة، ثم «اشترِ الآن» أو أضف للسلة. الأسعار بالدولار بصيغة مثل 400$. بعد الشراء تُفعَّل الصلاحية ويمكنك دخول النظام المرتبط.',
-      links: [{ href: 'store.html', label: 'فتح متجر المبيعات | نايوش هوب 360' }],
-    },
-    {
-      keys: ['غرفة', 'عمليات', 'dashboard', 'لوحة'],
-      reply:
-        'غرفة العمليات هي لوحة السيادة التشغيلية. سجّل الدخول ثم اضغط «غرفة العمليات» لمتابعة المنتجات والمتجر والإعلانات والفروع والمؤشرات.',
-      links: [{ href: 'dashboard.html', label: 'فتح غرفة العمليات' }],
-    },
-    {
-      keys: ['تسجيل', 'دخول', 'login', 'حساب'],
-      reply:
-        'للردود الشخصية وغرف العمليات تحتاج تسجيل دخول. من زر «إنشاء حساب / تسجيل الدخول» أعلى الصفحة، أو من زر «تسجيل الدخول للمتابعة» داخل هذه النافذة.',
-      links: [{ href: 'login.html', label: 'صفحة تسجيل الدخول' }],
-    },
-    {
-      keys: ['فرع', 'فروع', 'branch'],
-      reply:
-        'صفحة الفروع تعرض شبكة نايوش حول العالم. ابحث بالدولة أو صفِّ حسب النوع (مكتب خاص · حاضنة · مسرعة)، ثم اعرض التفاصيل أو احجز زيارة.',
-      links: [{ href: 'branches.html', label: 'عرض الفروع' }],
-    },
-    {
-      keys: ['حاضن', 'incubator'],
-      reply:
-        'الحاضنات القطاعية تربط المشاريع بالمنصات والمكاتب. افتح «الحاضنات» لاستكشاف القطاع المناسب لمشروعك.',
-      links: [{ href: 'incubators.html', label: 'فتح الحاضنات' }],
-    },
-    {
-      keys: ['منصة', 'منصات', 'platform', 'حاضنة', 'بحث', 'search'],
-      reply:
-        'استخدم محرك البحث الشامل من الزر الأبيض في الهيرو (محرك البحث الشامل) للبحث في الحاضنات والمنصات والأنظمة بالاسم أو التصنيف أو الكود.',
-      links: [{ href: 'index.html', label: 'الصفحة الرئيسية — محرك البحث' }, { href: 'platforms.html', label: 'المنصات' }, { href: 'incubators.html', label: 'الحاضنات' }],
-    },
-    {
-      keys: ['دورة', 'دورات', 'دبلوم', 'أكاديم', 'تعلم', 'course'],
-      reply:
-        'للتعلم: افتح «الدورات» أو «الدبلومات»، راجع المستوى والمدة، ثم سجّل عبر المتجر. بعد التفعيل ادخل أكاديمية نايوش من زر الموقع الجاهز.',
-      links: [
-        { href: 'courses.html', label: 'الدورات' },
-        { href: 'diplomas.html', label: 'الدبلومات' },
-      ],
-    },
-    {
-      keys: ['إعلان', 'اعلان', 'ads', 'تسويق'],
-      reply:
-        'استوديو الإعلانات يتيح نشر عروض المنتجات والمنصات. اختر المستوى التشغيلي، أضف العنوان والسعر بالدولار، ثم انشر أو أدر من غرفة العمليات.',
-      links: [{ href: 'ads.html', label: 'استوديو الإعلانات' }],
-    },
-    {
-      keys: ['مشروع', 'جانبي', 'فرصة', 'side', 'قطاع', 'discovery'],
-      reply:
-        'محرك الفرص القطاعي الموحّد (Universal Sector Opportunity Engine) على صفحة المشاريع الجانبية: اكتب جملة في Universal Discovery أو تصفّح Sector Library. القطاع = إعدادات وليس كودًا جديدًا.',
-      links: [{ href: 'side-projects.html#uso-engine', label: 'Universal Discovery' }],
-    },
-    {
-      keys: ['نظام', 'أنظمة', 'apps', 'erp', 'فيت', 'fit'],
-      reply:
-        'من «الأنظمة» أو معرض المواقع الجاهزة افتح النظام المطلوب (ERP · FIT · Academy…). الاشتراك من المتجر يفعّل صلاحية الدخول، ثم زر «ادخل الموقع».',
-      links: [{ href: 'apps.html', label: 'سجل الأنظمة' }],
-    },
-    {
-      keys: ['سلة', 'cart', 'طلب'],
-      reply:
-        'السلة تجمع المنتجات قبل إتمام الشراء. أضف من المتجر ثم راجع الإجمالي بالدولار من صفحة السلة.',
-      links: [{ href: 'cart.html', label: 'فتح السلة' }],
-    },
-    {
-      keys: ['نقاط', 'رصيد', 'محفظة', 'شحن'],
-      reply:
-        'الرصيد بالنقاط يظهر في الهيرو/المحفظة. يمكنك الشحن من نافذة «إشحن رصيد» أو متابعة الخزينة من غرفة العمليات. بعض المنتجات تُشترى بالنقاط أو بالدولار.',
-      links: [{ href: 'membership.html', label: 'العضوية والرصيد' }],
-    },
-    {
-      keys: ['دعم', 'مساعدة', 'مشكلة', 'استفسار', 'ticket'],
-      reply:
-        'أنا وكيل توجيه داخل نايوش هوب: أرشدك للمتجر والأنظمة والفروع والحاضنات وغرفة العمليات. للدعم التشغيلي افتح صفحة الدعم أو سجّل الدخول لردود مرتبطة بملفك.',
-      links: [{ href: 'support.html', label: 'مركز الدعم' }],
-    },
-  ];
-
-  const DEFAULT_REPLY =
-    'مرحباً بك في نايوش هوب 360. يمكنني توجيهك إلى: المتجر · الأنظمة · الدورات · الفروع · الحاضنات · الإعلانات · المشاريع الجانبية · غرفة العمليات. اكتب ماذا تريد بالضبط.';
-
-  const resolveHref = (href) => {
-    if (!href || /^https?:/i.test(href)) return href;
-    return ASSET_PREFIX + href.replace(/^\.\//, '');
+  const currentUser = () => {
+    const auth = window.HubAuth;
+    return auth?.isLoggedIn?.() ? auth.getUser?.() || {} : null;
   };
+  const ownerKey = () => String(currentUser()?.email || 'guest').toLowerCase();
 
-  const localReply = (message) => {
-    const q = String(message || '').toLowerCase();
-    const hit = KNOWLEDGE.find((row) => row.keys.some((k) => q.includes(String(k).toLowerCase())));
-    if (!hit) {
-      return { response: DEFAULT_REPLY, links: [{ href: 'index.html', label: 'الصفحة الرئيسية' }, { href: 'store.html', label: 'المتجر' }] };
-    }
-    return { response: hit.reply, links: hit.links || [] };
-  };
+  /* ---------- حفظ المحادثة داخل التبويب، ولنفس الحساب فقط ---------- */
 
-  const formatLinks = (links) => {
-    if (!links?.length) return '';
-    return (
-      '\n\n' +
-      links
-        .map((l) => `→ ${l.label}: ${resolveHref(l.href)}`)
-        .join('\n')
-    );
-  };
-
-  const askServer = async (message) => {
+  const loadMessages = () => {
     try {
-      const res = await fetch('/api/ai-agent/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({
-          message,
-          language: 'ar',
-          path: window.location.pathname,
-          guest: !(window.HubAuth && window.HubAuth.isLoggedIn && window.HubAuth.isLoggedIn()),
-        }),
-      });
-      if (!res.ok) throw new Error('api');
-      const data = await res.json();
-      if (!data?.response) throw new Error('empty');
-      return data.response;
+      const saved = JSON.parse(sessionStorage.getItem(STORE_KEY) || 'null');
+      if (saved?.owner === ownerKey() && Array.isArray(saved.messages)) return saved.messages;
+      sessionStorage.removeItem(STORE_KEY);
     } catch (_) {
-      const local = localReply(message);
-      return local.response + formatLinks(local.links);
+      /* التخزين غير متاح */
     }
+    return [];
+  };
+  const saveMessages = (messages) => {
+    try {
+      sessionStorage.setItem(STORE_KEY, JSON.stringify({ owner: ownerKey(), messages: messages.slice(-30) }));
+    } catch (_) {
+      /* التخزين غير متاح */
+    }
+  };
+
+  /* ---------- مشغّل الصوت: طابور جمل ---------- */
+
+  const createPlayer = ({ onIdle, onNoVoice }) => {
+    const audio = new Audio();
+    const synth = window.speechSynthesis;
+    let queue = [];
+    let playing = false;
+    let ended = true;
+    let run = 0;
+
+    const arabicVoice = () => {
+      const voices = (synth?.getVoices() || []).filter((v) => /^ar\b/i.test(v.lang));
+      return voices.find((v) => /natural|neural|online|enhanced|premium|google/i.test(v.name)) || voices[0] || null;
+    };
+
+    const speakInBrowser = (text, done) => {
+      const isArabic = /[\u0600-\u06FF]/.test(text);
+      const voice = isArabic ? arabicVoice() : null;
+      if (!synth || (isArabic && !voice)) {
+        onNoVoice();
+        done();
+        return;
+      }
+      const utter = new SpeechSynthesisUtterance(text);
+      if (voice) utter.voice = voice;
+      utter.lang = voice ? voice.lang : 'en-US';
+      utter.onend = done;
+      utter.onerror = done;
+      synth.speak(utter);
+    };
+
+    const next = () => {
+      const item = queue.shift();
+      if (!item) {
+        playing = false;
+        if (ended) onIdle();
+        return;
+      }
+      playing = true;
+      const mine = run;
+      let finished = false;
+      const done = () => {
+        if (finished || mine !== run) return;
+        finished = true;
+        next();
+      };
+      if (!item.id) {
+        speakInBrowser(item.text, done);
+        return;
+      }
+      const useBrowser = () => {
+        if (finished || mine !== run) return;
+        audio.onerror = null;
+        speakInBrowser(item.text, done);
+      };
+      audio.onended = done;
+      audio.onerror = useBrowser;
+      audio.src = `/api/ai-agent/voice/${item.id}`;
+      audio.play().catch(useBrowser);
+    };
+
+    return {
+      /** يُستدعى داخل ضغطة المستخدم حتى تسمح متصفحات الجوال بالصوت لاحقًا */
+      unlock() {
+        audio.onended = null;
+        audio.onerror = null;
+        audio.src = SILENCE;
+        audio.play().catch(() => {});
+        synth?.getVoices();
+      },
+      begin() {
+        ended = false;
+      },
+      add(item) {
+        queue.push(item);
+        if (!playing) next();
+      },
+      finish() {
+        ended = true;
+        if (!playing) onIdle();
+      },
+      stop() {
+        run += 1;
+        queue = [];
+        playing = false;
+        ended = true;
+        audio.onended = null;
+        audio.onerror = null;
+        audio.pause();
+        synth?.cancel();
+      },
+    };
+  };
+
+  /* ---------- قراءة بث SSE ---------- */
+
+  const askServer = async ({ message, history, signal, onEvent }) => {
+    const auth = window.HubAuth;
+    const headers = { 'Content-Type': 'application/json' };
+    const res = await fetch('/api/ai-agent/chat', {
+      method: 'POST',
+      headers: currentUser() && auth.authHeaders ? auth.authHeaders(headers) : headers,
+      credentials: 'same-origin',
+      body: JSON.stringify({ message, history, path: window.location.pathname }),
+      signal,
+    });
+    if (!res.ok || !res.body) {
+      const data = await res.json().catch(() => ({}));
+      const error = new Error(data.error || '');
+      error.friendly = data.error;
+      throw error;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let completed = false;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let end;
+      while ((end = buffer.indexOf('\n\n')) >= 0) {
+        const block = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        const event = /^event: (.+)$/m.exec(block)?.[1];
+        const data = /^data: (.+)$/m.exec(block)?.[1];
+        if (event === 'done') completed = true;
+        if (event && data) onEvent(event, JSON.parse(data));
+      }
+    }
+    if (!completed) throw new Error('incomplete');
+  };
+
+  /* ---------- الواجهة ---------- */
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const icon = (name) => {
+    const i = el('i', `fas ${name}`);
+    i.setAttribute('aria-hidden', 'true');
+    return i;
   };
 
   const ensureCss = () => {
-    if (document.querySelector('link[data-hub-ai-css]')) return;
+    if (document.querySelector('link[href*="hub-ai-assistant.css"]')) return;
     const link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = `${ASSET_PREFIX}css/hub-ai-assistant.css?v=1`;
-    link.setAttribute('data-hub-ai-css', '1');
+    link.href = '/css/hub-ai-assistant.css?v=7';
     document.head.appendChild(link);
   };
 
-  const timeLabel = (date) =>
-    date.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', numberingSystem: 'latn' });
-
-    const init = () => {
-    try {
+  const init = () => {
+    if (window.__hubAiAssistantMounted) return;
     if (window.HubStore?.getSettings?.()?.aiAssistantEnabled === false) return;
-    if (window.__hubAiAssistantMounted || document.querySelector('[data-ai-assistant-widget]')) return;
     window.__hubAiAssistantMounted = true;
     ensureCss();
 
-    const loggedIn = !!(window.HubAuth && window.HubAuth.isLoggedIn && window.HubAuth.isLoggedIn());
-    let open = false;
-    let guest = loggedIn;
-    let busy = false;
-    const messages = [];
-
-    const root = document.createElement('div');
+    const root = el('div');
     root.setAttribute('data-ai-assistant-root', '1');
     root.innerHTML = `
-      <div class="hub-ai-panel" data-ai-assistant-widget hidden>
-        <button type="button" class="hub-ai-close" data-ai-close aria-label="إغلاق"><i class="fas fa-xmark"></i></button>
-        <div class="hub-ai-body">
-          <div class="hub-ai-card is-active" data-ai-gate>
-            <div class="hub-ai-head">
-              <h3 class="hub-ai-head-title"><i class="fas fa-robot"></i> وكيل الذكاء الاصطناعي</h3>
-              <p class="hub-ai-head-lead">يمكنك تسجيل الدخول للحصول على ردود شخصية، أو المتابعة كضيف للدردشة العامة.</p>
-            </div>
-            <div class="hub-ai-gate">
-              <div>
-                <div class="hub-ai-welcome">مرحباً! اختر بين تسجيل الدخول للحصول على نصائح مخصصة لملفك، أو المتابعة كضيف لبدء دردشة سريعة الآن.</div>
-                <span class="hub-ai-chip">متاح من أي صفحة عامة</span>
-              </div>
-              <div class="hub-ai-actions">
-                <a class="hub-ai-btn hub-ai-btn-primary" href="${resolveHref(LOGIN_HREF)}"><i class="fas fa-right-to-bracket"></i> تسجيل الدخول للمتابعة</a>
-                <button type="button" class="hub-ai-btn hub-ai-btn-guest" data-ai-guest><i class="fas fa-user"></i> المتابعة كضيف</button>
-              </div>
-            </div>
+      <div class="hub-ai-panel" data-ai-assistant-widget role="dialog" aria-label="${NAME}" hidden>
+        <header class="hub-ai-head">
+          <span class="hub-ai-orb" aria-hidden="true"><i class="fas fa-robot"></i></span>
+          <div class="hub-ai-head-text">
+            <h3 class="hub-ai-head-title">${NAME}</h3>
+            <p class="hub-ai-status" data-ai-status role="status"></p>
           </div>
-          <div class="hub-ai-card" data-ai-chat>
-            <div class="hub-ai-head">
-              <h3 class="hub-ai-head-title"><i class="fas fa-robot"></i> وكيل الذكاء الاصطناعي</h3>
-              <p class="hub-ai-head-lead" data-ai-mode-lead>أنت في وضع الضيف — احصل على إرشادات عامة داخل نايوش هوب.</p>
-              <span class="hub-ai-chip" data-ai-mode-chip>وضع الضيف: إجابات عامة</span>
-            </div>
-            <div class="hub-ai-chat">
-              <div class="hub-ai-messages" data-ai-messages></div>
-              <div class="hub-ai-composer">
-                <input type="text" data-ai-input placeholder="اطرح سؤالك..." autocomplete="off" />
-                <button type="button" data-ai-send aria-label="إرسال"><i class="fas fa-paper-plane"></i></button>
-              </div>
-            </div>
-          </div>
-        </div>
+          <button type="button" class="hub-ai-icon-btn" data-ai-clear aria-label="محادثة جديدة" title="محادثة جديدة"><i class="fas fa-rotate-left" aria-hidden="true"></i></button>
+          <button type="button" class="hub-ai-icon-btn" data-ai-speak aria-pressed="false" aria-label="قراءة الأجوبة بصوت" title="قراءة الأجوبة بصوت"><i class="fas fa-volume-xmark" aria-hidden="true"></i></button>
+          <button type="button" class="hub-ai-icon-btn" data-ai-close aria-label="إغلاق" title="إغلاق"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+        </header>
+        <div class="hub-ai-messages" data-ai-messages aria-live="polite"></div>
+        <form class="hub-ai-composer" data-ai-form>
+          <button type="button" class="hub-ai-mic" data-ai-mic aria-pressed="false" aria-label="محادثة صوتية" title="محادثة صوتية"><i class="fas fa-microphone" aria-hidden="true"></i></button>
+          <input type="text" data-ai-input maxlength="1000" placeholder="اكتب سؤالك" aria-label="سؤالك" autocomplete="off" />
+          <button type="submit" class="hub-ai-send" data-ai-send aria-label="إرسال"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+        </form>
       </div>
-      <button type="button" class="hub-ai-fab" data-ai-assistant-trigger aria-label="وكيل الذكاء الاصطناعي" title="وكيل الذكاء الاصطناعي">
-        <i class="fas fa-robot"></i>
-      </button>
-    `;
+      <button type="button" class="hub-ai-fab" data-ai-assistant-trigger aria-label="${NAME}" title="${NAME}" aria-expanded="false"><i class="fas fa-robot" aria-hidden="true"></i></button>`;
     document.body.appendChild(root);
 
-    const panel = root.querySelector('[data-ai-assistant-widget]');
-    const gate = root.querySelector('[data-ai-gate]');
-    const chat = root.querySelector('[data-ai-chat]');
-    const messagesEl = root.querySelector('[data-ai-messages]');
-    const input = root.querySelector('[data-ai-input]');
-    const sendBtn = root.querySelector('[data-ai-send]');
-    const modeLead = root.querySelector('[data-ai-mode-lead]');
-    const modeChip = root.querySelector('[data-ai-mode-chip]');
+    const $ = (name) => root.querySelector(`[data-ai-${name}]`);
+    const panel = $('assistant-widget');
+    const trigger = $('assistant-trigger');
+    const list = $('messages');
+    const input = $('input');
+    const sendBtn = $('send');
+    const micBtn = $('mic');
+    const speakBtn = $('speak');
+    const statusEl = $('status');
 
-    const setOpen = (next) => {
-      open = next;
-      panel.hidden = !open;
-      panel.classList.toggle('is-open', open);
-      if (open && loggedIn) enterChat(false);
-      if (open && !loggedIn && !guest) {
-        gate.classList.add('is-active');
-        chat.classList.remove('is-active');
-      }
+    const messages = loadMessages();
+    let request = null; // AbortController للسؤال الجاري
+    let voiceMode = false;
+    let readAloud = false;
+    let recognizer = null;
+
+    const setState = (state, note = '') => {
+      panel.dataset.state = state;
+      const labels = { idle: 'جاهز لأسئلتك', listening: 'عم بسمعك…', thinking: 'عم بفكر…', speaking: 'عم بحكي…' };
+      statusEl.textContent = note || labels[state];
     };
 
-    const enterChat = (asGuest) => {
-      guest = asGuest || loggedIn;
-      gate.classList.remove('is-active');
-      chat.classList.add('is-active');
-      if (loggedIn && !asGuest) {
-        modeLead.textContent = 'اسأل عن المسارات أو المنتجات أو غرفة العمليات — وأوجّهك خطوة بخطوة.';
-        modeChip.textContent = 'مدعوم بجلسة الدخول داخل هوب';
-      } else {
-        modeLead.textContent = 'أنت في وضع الضيف — احصل على إرشادات عامة داخل نايوش هوب.';
-        modeChip.textContent = 'وضع الضيف: إجابات عامة';
-      }
-      renderMessages();
-      input.focus();
-    };
+    const player = createPlayer({
+      onIdle: () => {
+        if (request) return;
+        if (voiceMode) listen();
+        else setState('idle', panel.dataset.state === 'idle' ? statusEl.textContent : '');
+      },
+      onNoVoice: () => {
+        readAloud = false;
+        syncSpeakBtn();
+        stopVoiceMode('جهازك ما فيه صوت عربي، بجاوبك كتابة');
+      },
+    });
 
-    const renderMessages = () => {
-      if (!messages.length) {
-        messagesEl.innerHTML = `
-          <div class="hub-ai-empty">
-            <i class="fas fa-robot"></i>
-            <strong>مرحباً! كيف يمكنني مساعدتك اليوم؟</strong>
-            <p>اسألني عن المتجر، الأنظمة، الدورات، الفروع، الحاضنات، أو غرفة العمليات داخل نايوش هوب.</p>
-          </div>`;
+    /* ----- الرسائل ----- */
+
+    const renderMessage = (m) => {
+      const row = el('div', `hub-ai-row${m.role === 'user' ? ' is-user' : ''}`);
+      const bubble = el('div', 'hub-ai-bubble');
+      const text = el('p', '', m.content);
+      text.dir = 'auto';
+      bubble.appendChild(text);
+      const links = el('div', 'hub-ai-links');
+      bubble.appendChild(links);
+      row.appendChild(bubble);
+      list.appendChild(row);
+      const view = {
+        setText: (t) => {
+          text.textContent = t;
+        },
+        setLinks: (items) => {
+          links.replaceChildren(
+            ...(items || []).map((l) => {
+              const a = el('a', 'hub-ai-link', l.label);
+              a.href = l.href;
+              if (/^https:/.test(l.href)) {
+                a.target = '_blank';
+                a.rel = 'noopener';
+              }
+              return a;
+            })
+          );
+        },
+      };
+      view.setLinks(m.links);
+      return view;
+    };
+    const scrollDown = () => {
+      list.scrollTop = list.scrollHeight;
+    };
+    const renderAll = () => {
+      list.replaceChildren();
+      if (messages.length) {
+        messages.forEach(renderMessage);
+        scrollDown();
         return;
       }
-      messagesEl.innerHTML = messages
-        .map(
-          (m) => `
-        <div class="hub-ai-row ${m.role === 'user' ? 'is-user' : ''}">
-          <span class="hub-ai-avatar"><i class="fas ${m.role === 'user' ? 'fa-user' : 'fa-robot'}"></i></span>
-          <div class="hub-ai-bubble">
-            <p></p>
-            <time>${timeLabel(m.at)}</time>
-          </div>
-        </div>`
-        )
-        .join('');
-      Array.from(messagesEl.querySelectorAll('.hub-ai-bubble p')).forEach((p, i) => {
-        p.textContent = messages[i].content;
+      const empty = el('div', 'hub-ai-empty');
+      const name = String(currentUser()?.name || '').trim().split(/\s+/)[0];
+      empty.appendChild(el('strong', '', name ? `أهلًا ${name}` : 'أهلًا فيك'));
+      empty.appendChild(el('p', '', 'اسألني عن الأنظمة والباقات والخدمات والفروع، كتابةً أو بصوتك.'));
+      const chips = el('div', 'hub-ai-suggestions');
+      SUGGESTIONS.forEach((q) => {
+        const chip = el('button', 'hub-ai-suggestion', q);
+        chip.type = 'button';
+        chip.addEventListener('click', () => ask(q));
+        chips.appendChild(chip);
       });
-      if (busy) {
-        messagesEl.insertAdjacentHTML(
-          'beforeend',
-          `<div class="hub-ai-row"><span class="hub-ai-avatar"><i class="fas fa-robot"></i></span>
-            <div class="hub-ai-bubble"><div class="hub-ai-thinking"><i class="fas fa-spinner fa-spin"></i> جاري التفكير...</div></div></div>`
-        );
-      }
-      messagesEl.scrollTop = messagesEl.scrollHeight;
+      empty.appendChild(chips);
+      list.appendChild(empty);
     };
 
-    const send = async () => {
-      const text = (input.value || '').trim();
-      if (!text || busy || (!guest && !loggedIn)) return;
-      messages.push({ role: 'user', content: text, at: new Date() });
-      input.value = '';
-      busy = true;
+    /* ----- السؤال ----- */
+
+    const ask = async (question) => {
+      if (request || !question) return;
+      if (readAloud && !voiceMode) player.unlock();
+      if (!messages.length) list.replaceChildren();
+      const history = messages.map(({ role, content }) => ({ role, content }));
+      messages.push({ role: 'user', content: question });
+      renderMessage(messages[messages.length - 1]);
+
+      const reply = { role: 'assistant', content: '', links: [] };
+      let view = null;
+      const thinking = el('div', 'hub-ai-row hub-ai-dots');
+      thinking.innerHTML = '<div class="hub-ai-bubble"><span></span><span></span><span></span></div>';
+      list.appendChild(thinking);
+      scrollDown();
+
+      const mine = new AbortController();
+      request = mine;
       sendBtn.disabled = true;
-      renderMessages();
-      const reply = await askServer(text);
-      messages.push({ role: 'assistant', content: reply, at: new Date() });
-      busy = false;
-      sendBtn.disabled = false;
-      renderMessages();
+      setState('thinking');
+      player.begin();
+      const show = () => {
+        thinking.remove();
+        if (!view) view = renderMessage(reply);
+        view.setText(reply.content.trim());
+        scrollDown();
+      };
+      try {
+        await askServer({
+          message: question,
+          history,
+          signal: mine.signal,
+          onEvent: (event, data) => {
+            if (event === 'delta') {
+              reply.content += data.text;
+              show();
+            } else if (event === 'replace') {
+              reply.content = '';
+              player.stop();
+              player.begin();
+            } else if (event === 'speak' && (voiceMode || readAloud)) {
+              setState('speaking');
+              player.add(data);
+            } else if (event === 'done') {
+              reply.links = data.links || [];
+              show();
+              view.setLinks(reply.links);
+              scrollDown();
+            }
+          },
+        });
+      } catch (err) {
+        if (mine.signal.aborted) return;
+        player.stop();
+        voiceMode = false;
+        syncMicBtn();
+        reply.content = err.friendly || 'صار خلل بالاتصال وما قدرت أجاوبك. جرّب مرة ثانية.';
+        reply.failed = true;
+        show();
+      } finally {
+        thinking.remove();
+        if (request === mine) {
+          request = null;
+          sendBtn.disabled = false;
+        }
+      }
+      reply.content = reply.content.trim();
+      if (reply.failed) messages.pop();
+      else {
+        messages.push({ role: 'assistant', content: reply.content, links: reply.links });
+        saveMessages(messages);
+      }
+      player.finish();
     };
 
-    root.querySelector('[data-ai-assistant-trigger]').addEventListener('click', () => setOpen(!open));
-    root.querySelector('[data-ai-close]').addEventListener('click', () => setOpen(false));
-    root.querySelector('[data-ai-guest]').addEventListener('click', () => enterChat(true));
-    sendBtn.addEventListener('click', send);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        send();
+    /* ----- المحادثة الصوتية ----- */
+
+    const syncMicBtn = () => {
+      micBtn.setAttribute('aria-pressed', String(voiceMode));
+      const label = voiceMode ? 'إيقاف المحادثة الصوتية' : 'محادثة صوتية';
+      micBtn.setAttribute('aria-label', label);
+      micBtn.title = label;
+      micBtn.replaceChildren(icon(voiceMode ? 'fa-stop' : 'fa-microphone'));
+    };
+    const syncSpeakBtn = () => {
+      speakBtn.setAttribute('aria-pressed', String(readAloud));
+      speakBtn.replaceChildren(icon(readAloud ? 'fa-volume-high' : 'fa-volume-xmark'));
+    };
+    const stopListening = () => {
+      const r = recognizer;
+      recognizer = null;
+      r?.abort();
+    };
+    const stopVoiceMode = (note = '') => {
+      voiceMode = false;
+      stopListening();
+      player.stop();
+      syncMicBtn();
+      setState(request ? 'thinking' : 'idle', note);
+    };
+
+    const listen = () => {
+      const r = new Recognition();
+      recognizer = r;
+      r.lang = /^ar-/i.test(navigator.language) ? navigator.language : 'ar-SA';
+      r.interimResults = true;
+      let heard = '';
+      let failure = '';
+      r.onresult = (e) => {
+        heard = Array.from(e.results, (x) => x[0].transcript).join(' ').trim();
+        input.value = heard;
+      };
+      r.onerror = (e) => {
+        failure =
+          e.error === 'not-allowed' || e.error === 'service-not-allowed'
+            ? 'اسمح للموقع باستخدام الميكروفون وجرّب مرة ثانية'
+            : e.error === 'no-speech'
+              ? 'ما سمعتك. اضغط الميكروفون واحكي'
+              : 'ما اشتغل التعرّف على الصوت. اكتب سؤالك';
+      };
+      r.onend = () => {
+        if (recognizer !== r) return;
+        recognizer = null;
+        input.value = '';
+        if (heard) ask(heard);
+        else stopVoiceMode(failure || 'ما سمعتك. اضغط الميكروفون واحكي');
+      };
+      setState('listening');
+      try {
+        r.start();
+      } catch (_) {
+        recognizer = null;
+        stopVoiceMode('ما اشتغل الميكروفون. اكتب سؤالك');
+      }
+    };
+
+    micBtn.addEventListener('click', () => {
+      if (voiceMode) {
+        stopVoiceMode();
+        return;
+      }
+      if (request) return;
+      player.stop();
+      player.unlock();
+      voiceMode = true;
+      syncMicBtn();
+      listen();
+    });
+    if (!Recognition) micBtn.hidden = true;
+
+    speakBtn.addEventListener('click', () => {
+      readAloud = !readAloud;
+      syncSpeakBtn();
+      if (readAloud) player.unlock();
+      else if (!voiceMode) {
+        player.stop();
+        setState(request ? 'thinking' : 'idle');
       }
     });
 
-    if (loggedIn) {
-      // Skip gate when already authenticated — same idea as Fit personalized mode
-      enterChat(false);
-      setOpen(false);
-    }
-    } catch (err) {
-      console.error('[Hub AI Assistant] init failed', err);
-      window.__hubAiAssistantMounted = false;
-    }
+    /* ----- الفتح والإغلاق ----- */
+
+    const setOpen = (open) => {
+      panel.hidden = !open;
+      trigger.setAttribute('aria-expanded', String(open));
+      if (open) {
+        scrollDown();
+        if (window.matchMedia('(hover: hover)').matches) input.focus();
+      } else {
+        stopVoiceMode();
+        trigger.focus();
+      }
+    };
+    trigger.addEventListener('click', () => setOpen(panel.hidden));
+    $('close').addEventListener('click', () => setOpen(false));
+    panel.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    });
+    $('clear').addEventListener('click', () => {
+      request?.abort();
+      request = null;
+      sendBtn.disabled = false;
+      stopVoiceMode();
+      messages.length = 0;
+      saveMessages(messages);
+      renderAll();
+    });
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const question = input.value.trim();
+      if (!question || request) return;
+      if (voiceMode) stopVoiceMode();
+      else player.stop();
+      input.value = '';
+      ask(question);
+    });
+
+    setState('idle');
+    renderAll();
   };
 
-  const boot = () => init();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot, { once: true });
-  } else {
-    boot();
-  }
-  window.addEventListener('load', () => {
-    if (!document.querySelector('[data-ai-assistant-root]')) boot();
-  });
-
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();
