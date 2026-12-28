@@ -10,6 +10,30 @@
   if (window.HubRefIds) return;
 
   var STORAGE_KEY = 'hubRefIdsVisible';
+  /* Kinds (P/S/H/N/L/F/C/I) and single IDs the super admin chose to hide. */
+  var HIDDEN_KEY = 'hubRefIdsHidden';
+  var pickMode = false;
+
+  function readHidden() {
+    try {
+      var h = JSON.parse(localStorage.getItem(HIDDEN_KEY) || '{}');
+      return { kinds: Array.isArray(h.kinds) ? h.kinds : [], ids: Array.isArray(h.ids) ? h.ids : [] };
+    } catch (e) {
+      return { kinds: [], ids: [] };
+    }
+  }
+
+  function writeHidden(h) {
+    try {
+      localStorage.setItem(HIDDEN_KEY, JSON.stringify(h));
+    } catch (e) {}
+    schedule();
+    emit();
+  }
+
+  function isHiddenId(id, h) {
+    return h.kinds.indexOf(id.charAt(0)) !== -1 || h.ids.indexOf(id) !== -1;
+  }
   var REG = {
     "pages": {
       "login.html": "P-01",
@@ -111,7 +135,24 @@
       "systems/law.html": "S-07",
       "systems/lms.html": "S-08",
       "systems/nais.html": "S-09",
-      "systems/smartx.html": "S-10"
+      "systems/smartx.html": "S-10",
+      "about.html": "P-91",
+      "refund.html": "P-92",
+      "sla.html": "P-93",
+      "hub-capabilities.html": "P-94",
+      "conversions.html": "P-95",
+      "upgrade.html": "P-96",
+      "systems/erp": "P-97",
+      "systems/hr": "P-98",
+      "systems/crm": "P-99",
+      "systems/store": "P-100",
+      "systems/academy": "P-101",
+      "sectors/clinics": "P-102",
+      "sectors/schools": "P-103",
+      "sectors/law-firms": "P-104",
+      "sectors/real-estate": "P-105",
+      "ref-guide.html": "P-106",
+      "home-settings.html": "P-107"
     },
     "nav": {
       "index.html": "N-01",
@@ -204,7 +245,8 @@
     ['H-04', '#hub-products'], ['H-05', '.hub-layer-grid'], ['H-06', '#flow'], ['H-07', '#tracks'],
     ['H-08', '#home-ads'], ['H-09', '.home-market-strip'], ['H-10', '#platforms-home'], ['H-11', '#why'],
     ['H-12', '.booking-tour-section'], ['H-13', '.newsletter-section'], ['H-14', 'nav.floating-actions'],
-    ['H-15', 'footer.site-footer']
+    ['H-15', 'footer.site-footer'], ['H-16', '#systems'], ['H-17', '#hub-market'], ['H-18', '#announcement-bar'],
+    ['H-19', '.hub-sectors-row']
   ];
   var COMPONENTS = [
     ['C-01', 'header.top-nav, header.topbar'], ['C-04', '.mobile-nav-toggle, #mobile-toggle'],
@@ -270,6 +312,10 @@
       '.hub-ref-id[data-kind="I"]{background:#0891b2;}' +
       '.hub-ref-id[data-kind="N"],.hub-ref-id[data-kind="L"],.hub-ref-id[data-kind="F"]{background:#ea580c;}' +
       '.hub-ref-id.hub-ref-page{top:8px;left:8px;font-size:13px;padding:4px 10px;background:#111827;border:2px solid #e11d48;}' +
+      '#hub-ref-ids-layer.is-pick .hub-ref-id{cursor:crosshair;outline:2px solid #fbbf24;}' +
+      '.hub-ref-pick-hint{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);pointer-events:auto;' +
+      'font:700 13px/1.5 Cairo,Tahoma,sans-serif;background:#111827;color:#fbbf24;border:1px solid #fbbf24;border-radius:10px;padding:6px 14px;}' +
+      '.hub-ref-pick-hint button{margin-inline-start:10px;font:inherit;background:#fbbf24;color:#111827;border:0;border-radius:6px;padding:1px 10px;cursor:pointer;}' +
       '.hub-ref-outline{outline:1px dashed rgba(225,29,72,.55)!important;outline-offset:-1px;}';
     document.head.appendChild(st);
   }
@@ -302,6 +348,8 @@
       add(a, REG.floating[sitePath(a.getAttribute('href'))]);
     });
     add(document.getElementById('to-top'), 'F-05');
+    add(document.querySelector('[data-hub-refresh]'), 'N-15');
+    add(document.querySelector('[data-hub-home-settings]'), 'N-16');
     document.querySelectorAll('img[src]').forEach(function (img) {
       add(img, REG.images[sitePath(img.getAttribute('src'))]);
     });
@@ -311,10 +359,14 @@
     raf = 0;
     if (!layer) return;
     var html = '';
+    var hidden = readHidden();
     var pid = pageId();
-    html += '<span class="hub-ref-id hub-ref-page" title="رقم الصفحة">' + (pid || '—') + '</span>';
+    if (!pid || !isHiddenId(pid, hidden)) {
+      html += '<span class="hub-ref-id hub-ref-page" title="رقم الصفحة">' + (pid || '—') + '</span>';
+    }
     targets.forEach(function (t) {
       if (!t.el.isConnected) return;
+      if (isHiddenId(t.id, hidden)) return;
       var r = t.el.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) return;
       if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) return;
@@ -324,6 +376,10 @@
         '<span class="hub-ref-id" data-kind="' + t.id.charAt(0) + '" style="top:' + top + 'px;right:' + right + 'px">' +
         t.id + '</span>';
     });
+    if (pickMode) {
+      html += '<div class="hub-ref-pick-hint">اضغط على أي رقم لإخفائه<button type="button" data-ref-pick-done>تم</button></div>';
+    }
+    layer.className = pickMode ? 'is-pick' : '';
     layer.innerHTML = html;
   }
 
@@ -341,10 +397,20 @@
   }
 
   function onCopy(e) {
+    if (e.target.closest && e.target.closest('[data-ref-pick-done]')) {
+      e.preventDefault();
+      setPickMode(false);
+      return;
+    }
     var b = e.target.closest && e.target.closest('.hub-ref-id');
     if (!b) return;
     e.preventDefault();
     e.stopPropagation();
+    if (pickMode) {
+      var id = b.textContent.trim();
+      if (id && id !== '—') hideId(id);
+      return;
+    }
     try {
       navigator.clipboard && navigator.clipboard.writeText(b.textContent);
     } catch (err) {}
@@ -406,11 +472,46 @@
     }
   }
 
+  function hideId(id) {
+    var h = readHidden();
+    if (h.ids.indexOf(id) === -1) h.ids.push(id);
+    writeHidden(h);
+  }
+
+  function unhideId(id) {
+    var h = readHidden();
+    h.ids = h.ids.filter(function (x) { return x !== id; });
+    writeHidden(h);
+  }
+
+  function setKindHidden(kind, hidden) {
+    var h = readHidden();
+    h.kinds = h.kinds.filter(function (k) { return k !== kind; });
+    if (hidden) h.kinds.push(kind);
+    writeHidden(h);
+  }
+
+  function clearHidden() {
+    writeHidden({ kinds: [], ids: [] });
+  }
+
+  function setPickMode(on) {
+    pickMode = !!on && !!layer;
+    schedule();
+    emit();
+    return pickMode;
+  }
+
+  function emit() {
+    document.dispatchEvent(new CustomEvent('hub:ref-ids', { detail: { visible: !!layer, pick: pickMode, hidden: readHidden() } }));
+  }
+
   function apply() {
     if (isOn() && isSuperAdmin()) show();
     else hide();
+    if (!layer) pickMode = false;
     wireButton();
-    document.dispatchEvent(new CustomEvent('hub:ref-ids', { detail: { visible: !!layer } }));
+    emit();
   }
 
   function setVisible(on) {
@@ -425,6 +526,10 @@
   /* Keeps every open tab in sync when the toggle changes in another tab. */
   addEventListener('storage', function (e) {
     if (e.key === STORAGE_KEY || e.key === 'hubUser') apply();
+    else if (e.key === HIDDEN_KEY) {
+      schedule();
+      emit();
+    }
   });
 
   window.HubRefIds = {
@@ -437,6 +542,18 @@
       return setVisible(!layer);
     },
     pageId: pageId,
+    hideAll: function () {
+      return setVisible(false);
+    },
+    setPickMode: setPickMode,
+    isPickMode: function () {
+      return pickMode;
+    },
+    getHidden: readHidden,
+    hideId: hideId,
+    unhideId: unhideId,
+    setKindHidden: setKindHidden,
+    clearHidden: clearHidden,
     registry: REG
   };
 

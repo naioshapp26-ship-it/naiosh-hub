@@ -943,3 +943,16 @@ body.homepage .hub-feature-hero .hub-feature-purpose p {
     pointer-events: none !important;
   }
 }
+
+/* Refresh + home settings icons (header tools) */
+.hub-header-tools { display: inline-flex !important; align-items: center; gap: 6px; margin-inline-end: 6px; flex: 0 0 auto; }
+.hub-header-tools .hub-hicon {
+  display: inline-flex !important; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 999px !important; padding: 0 !important;
+  border: 1.5px solid #c9a227 !important; background: transparent; color: #c9a227 !important;
+  cursor: pointer; text-decoration: none !important; font-size: 13px;
+}
+.hub-header-tools .hub-hicon:hover { background: rgba(201, 162, 39, 0.14); }
+.hub-header-tools .hub-hicon.is-spinning i { animation: hub-hicon-spin 0.8s linear infinite; }
+@keyframes hub-hicon-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .hub-header-tools .hub-hicon.is-spinning i { animation-duration: 2s; } }

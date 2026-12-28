@@ -54,12 +54,50 @@
     root?.querySelectorAll('[data-ownership-dropdown], [data-naiosh-ownership-menu]').forEach((el) => el.remove());
   };
 
+  const SUPER_ROLES = ['super_admin', 'super-admin', 'supreme_leader'];
+  const isSuperAdmin = () => {
+    try {
+      const u = JSON.parse(localStorage.getItem('hubUser') || sessionStorage.getItem('hubUser') || 'null');
+      return !!u && (SUPER_ROLES.includes(String(u.role || '').toLowerCase()) || String(u.roleCode || '').toUpperCase() === 'SUPER_ADMIN');
+    } catch {
+      return false;
+    }
+  };
+
+  /** Refresh button (spins while the page reloads) + home page settings (super admin only). */
+  const buildTools = () => {
+    const tools = document.createElement('span');
+    tools.className = 'hub-header-tools';
+    tools.innerHTML =
+      '<button type="button" class="hub-hicon" data-hub-refresh title="تحديث الصفحة" aria-label="تحديث الصفحة"><i class="fas fa-rotate" aria-hidden="true"></i></button>' +
+      (isSuperAdmin()
+        ? '<a class="hub-hicon" href="home-settings.html" data-hub-home-settings title="إعدادات الصفحة الرئيسية" aria-label="إعدادات الصفحة الرئيسية"><i class="fas fa-gear" aria-hidden="true"></i></a>'
+        : '');
+    const refresh = tools.querySelector('[data-hub-refresh]');
+    refresh.addEventListener('click', async () => {
+      if (refresh.classList.contains('is-spinning')) return;
+      refresh.classList.add('is-spinning');
+      refresh.setAttribute('aria-busy', 'true');
+      refresh.title = 'جارٍ التحديث…';
+      const started = Date.now();
+      try {
+        const regs = navigator.serviceWorker ? await navigator.serviceWorker.getRegistrations() : [];
+        await Promise.all(regs.map((r) => r.update().catch(() => {})));
+      } catch {}
+      setTimeout(() => location.reload(), Math.max(0, 600 - (Date.now() - started)));
+    });
+    return tools;
+  };
+
   const inject = () => {
     const topNav = document.querySelector('header.top-nav');
     const inner = topNav?.querySelector('.inner');
     const navLinks = inner?.querySelector('.nav-links');
     const auth = inner?.querySelector('.auth-actions');
     if (!inner || !auth) return;
+
+    auth.querySelectorAll('.hub-header-tools').forEach((el) => el.remove());
+    auth.insertBefore(buildTools(), auth.firstChild);
 
     removeLegacyOwnershipDropdown(topNav);
     removeLegacyOwnershipDropdown(document);

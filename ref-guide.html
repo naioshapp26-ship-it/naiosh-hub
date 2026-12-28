@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>دليل الأرقام المرجعية | نايوش هوب</title>
+  <link rel="icon" href="assets/hub-icon-192.png?v=official1" type="image/png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    body { margin: 0; font-family: Cairo, Tahoma, sans-serif; background: #0b1020; color: #e5e7eb; }
+    .rg-top { position: sticky; top: 0; z-index: 5; background: #0b1020; border-bottom: 1px solid #c9a227; padding: 14px 20px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .rg-top h1 { margin: 0; font-size: 20px; color: #f4d27a; display: flex; gap: 8px; align-items: center; }
+    .rg-top .sp { flex: 1; }
+    .rg-top a { color: #f4d27a; text-decoration: none; font-weight: 700; font-size: 13px; }
+    .rg-tools { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 20px; }
+    .rg-tools input { flex: 1 1 260px; padding: 10px 14px; border-radius: 10px; border: 1.5px solid #c9a227; background: #111827; color: #fff; font: inherit; }
+    .rg-chip { border: 1.5px solid #c9a227; background: transparent; color: #fff; border-radius: 999px; padding: 6px 12px; font: 700 12.5px Cairo, Tahoma, sans-serif; cursor: pointer; }
+    .rg-chip[aria-pressed="true"] { background: #c9a227; color: #111827; }
+    main { padding: 0 20px 40px; }
+    section h2 { color: #f4d27a; font-size: 16px; margin: 22px 0 8px; display: flex; gap: 8px; align-items: center; }
+    section h2 small { color: #9ca3af; font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; background: #111827; border-radius: 12px; overflow: hidden; font-size: 13.5px; }
+    th, td { padding: 8px 12px; text-align: right; border-bottom: 1px solid #1f2937; vertical-align: middle; }
+    th { background: #1b1a17; color: #f4d27a; font-weight: 800; }
+    td a { color: #93c5fd; }
+    td code { direction: ltr; unicode-bidi: isolate; font-size: 12px; color: #93c5fd; }
+    .rg-id { direction: ltr; display: inline-block; font-weight: 800; padding: 1px 8px; border-radius: 6px; background: #e11d48; color: #fff; border: 0; cursor: copy; font: 800 12px Cairo, Tahoma, sans-serif; }
+    .rg-id[data-k="H"], .rg-id[data-k="C"] { background: #7c3aed; }
+    .rg-id[data-k="I"] { background: #0891b2; }
+    .rg-id[data-k="N"], .rg-id[data-k="L"], .rg-id[data-k="F"] { background: #ea580c; }
+    .rg-ico { color: #f4d27a; width: 18px; text-align: center; }
+    .rg-thumb { width: 40px; height: 40px; object-fit: contain; background: #fff1; border-radius: 6px; }
+    .rg-removed td { opacity: .5; text-decoration: line-through; }
+    .rg-empty { color: #9ca3af; padding: 20px; text-align: center; }
+    .rg-toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: #c9a227; color: #111827; font-weight: 800; padding: 6px 14px; border-radius: 10px; opacity: 0; transition: opacity .2s; }
+    .rg-toast.on { opacity: 1; }
+    .rg-deny { padding: 60px 20px; text-align: center; }
+  </style>
+</head>
+<body>
+  <header class="rg-top">
+    <h1><i class="fas fa-book" aria-hidden="true"></i> دليل الأرقام المرجعية</h1>
+    <span class="sp"></span>
+    <a href="dashboard.html"><i class="fas fa-arrow-right" aria-hidden="true"></i> لوحة السوبر أدمن</a>
+  </header>
+  <div class="rg-tools">
+    <input type="search" id="rg-q" placeholder="ابحث برقم مرجعي (مثل P-10) أو اسم أو ملف…" aria-label="بحث" />
+    <div id="rg-kinds" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+  </div>
+  <main id="rg-main"></main>
+  <div class="rg-toast" id="rg-toast" role="status" aria-live="polite"></div>
+  <script src="js/hub-ref-guide-data.js?v=1"></script>
+  <script>
+  (function () {
+    'use strict';
+    var D = window.HUB_REF_GUIDE || {};
+    var SECTIONS = [
+      { key: 'pages', k: 'P', title: 'الصفحات', icon: 'fa-file-lines' },
+      { key: 'systems', k: 'S', title: 'صفحات الأنظمة', icon: 'fa-cubes' },
+      { key: 'home_sections', k: 'H', title: 'أقسام الصفحة الرئيسية', icon: 'fa-house' },
+      { key: 'top_nav', k: 'N', title: 'روابط القائمة العلوية', icon: 'fa-bars' },
+      { key: 'sidebar', k: 'L', title: 'أيقونات القائمة الجانبية', icon: 'fa-table-columns' },
+      { key: 'floating', k: 'F', title: 'الأزرار والأيقونات العائمة', icon: 'fa-circle-dot' },
+      { key: 'components', k: 'C', title: 'المكونات المشتركة', icon: 'fa-puzzle-piece' },
+      { key: 'images', k: 'I', title: 'الصور والشعارات والأيقونات', icon: 'fa-image' }
+    ];
+    var activeKind = '';
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+    function href(f) {
+      if (!f || /\s/.test(f) || f.indexOf('.') === -1 && f.indexOf('/') === -1) return '';
+      return '/' + String(f).replace(/^\/+/, '');
+    }
+    function cells(sec, it) {
+      var id = '<button type="button" class="rg-id" data-k="' + sec.k + '" title="انسخ">' + esc(it.id) + '</button>';
+      var name = esc(it.name || '');
+      if (sec.key === 'pages') {
+        var h = href(it.file);
+        return [id, name, esc(it.group || ''), h ? '<a href="' + esc(h) + '" target="_blank" rel="noopener"><code>' + esc(it.file) + '</code></a>' : '<code>' + esc(it.file) + '</code>'];
+      }
+      if (sec.key === 'systems') return [id, name, '<a href="/' + esc(it.file) + '" target="_blank" rel="noopener"><code>' + esc(it.file) + '</code></a>'];
+      if (sec.key === 'home_sections') return [id, name, '<code>' + esc(it.where || '') + '</code>'];
+      if (sec.key === 'components') return [id, name, '<code>' + esc(it.files || '') + '</code>'];
+      if (sec.key === 'images') {
+        var f = String(it.file || '');
+        return [id, '<img class="rg-thumb" loading="lazy" alt="" src="/' + esc(f) + '" />', '<code>' + esc(f) + '</code>'];
+      }
+      var ico = it.icon ? '<i class="fas ' + esc(it.icon) + ' rg-ico" aria-hidden="true"></i> ' : '';
+      return [id, ico + name, '<code>' + esc(it.target || '') + '</code>'];
+    }
+    var HEADS = { pages: ['الرقم', 'الاسم', 'المجموعة', 'الملف'], systems: ['الرقم', 'النظام', 'الملف'], home_sections: ['الرقم', 'القسم', 'المكان'], components: ['الرقم', 'المكوّن', 'الملفات'], images: ['الرقم', 'معاينة', 'الملف'] };
+    function render() {
+      var q = (document.getElementById('rg-q').value || '').trim().toLowerCase();
+      var html = '';
+      SECTIONS.forEach(function (sec) {
+        if (activeKind && activeKind !== sec.k) return;
+        var items = (D[sec.key] || []).filter(function (it) {
+          return !q || JSON.stringify(it).toLowerCase().indexOf(q) !== -1;
+        });
+        if (!items.length) return;
+        var heads = HEADS[sec.key] || ['الرقم', 'الاسم والأيقونة', 'الوجهة'];
+        html += '<section><h2><i class="fas ' + sec.icon + '" aria-hidden="true"></i> ' + sec.title + ' <small>(' + sec.k + ' · ' + items.length + ')</small></h2>' +
+          '<table><thead><tr>' + heads.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          items.map(function (it) {
+            return '<tr' + (it.removed ? ' class="rg-removed"' : '') + '>' + cells(sec, it).map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody></table></section>';
+      });
+      document.getElementById('rg-main').innerHTML = html || '<p class="rg-empty">لا نتائج.</p>';
+    }
+    var kinds = document.getElementById('rg-kinds');
+    kinds.innerHTML = '<button type="button" class="rg-chip" data-k="" aria-pressed="true">الكل</button>' +
+      SECTIONS.map(function (s) { return '<button type="button" class="rg-chip" data-k="' + s.k + '" aria-pressed="false">' + s.title + ' (' + s.k + ')</button>'; }).join('');
+    kinds.addEventListener('click', function (e) {
+      var b = e.target.closest('.rg-chip'); if (!b) return;
+      activeKind = b.getAttribute('data-k');
+      kinds.querySelectorAll('.rg-chip').forEach(function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+      render();
+    });
+    document.getElementById('rg-q').addEventListener('input', render);
+    var toastT = 0;
+    document.getElementById('rg-main').addEventListener('click', function (e) {
+      var b = e.target.closest('.rg-id'); if (!b) return;
+      try { navigator.clipboard && navigator.clipboard.writeText(b.textContent); } catch (err) {}
+      var t = document.getElementById('rg-toast'); t.textContent = 'نُسخ ' + b.textContent; t.classList.add('on');
+      clearTimeout(toastT); toastT = setTimeout(function () { t.classList.remove('on'); }, 1200);
+    });
+    var initial = (location.hash || '').replace('#', '').toUpperCase();
+    if (initial) document.getElementById('rg-q').value = initial;
+    render();
+  })();
+  </script>
+  <script src="js/hub-ref-ids.js?v=2" defer></script>
+</body>
+</html>
