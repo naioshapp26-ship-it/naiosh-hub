@@ -14,6 +14,7 @@ const { getDatabaseUrl, migrate, listTables } = require('./db/migrate');
 const hubRuntime = require('./db/hub-runtime');
 const erpAdapter = require('./lib/erp-saas-adapter');
 const hubSso = require('./lib/hub-sso');
+const hubUnifiedLogin = require('./lib/hub-unified-login');
 const { handleAdminApi } = require('./lib/hub-rbac-admin');
 const hubUploads = require('./lib/hub-uploads');
 const hubUploadSessions = require('./lib/hub-upload-sessions');
@@ -2324,6 +2325,15 @@ const server = http.createServer(async (req, res) => {
     if (!res.headersSent) {
       sendJson(res, err.status || 500, { ok: false, error: err.message || 'خطأ في معالجة الطلب' });
     }
+    return;
+  }
+
+  // Unified login for Naiosh systems (authorize + token exchange)
+  try {
+    if (await hubUnifiedLogin.handle(req, res, pathname, { sendJson, readBody })) return;
+  } catch (err) {
+    if (!res.headersSent) sendJson(res, 500, { ok: false, error: 'خطأ في الدخول الموحد' });
+    console.error('[unified-login]', err.message);
     return;
   }
 

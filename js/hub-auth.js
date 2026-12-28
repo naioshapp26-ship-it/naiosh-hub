@@ -341,7 +341,8 @@
       const u = new URL(url, window.location.href);
       const token = getToken();
       const user = getUser();
-      if (token) u.searchParams.set('sso', token);
+      // The session token never leaves the hub origin: external systems use the unified login flow.
+      if (token && u.origin === window.location.origin) u.searchParams.set('sso', token);
       if (user?.email) u.searchParams.set('hubUser', user.email);
       if (user?.name) u.searchParams.set('hubName', user.name);
       if (systemCode) u.searchParams.set('system', String(systemCode).toUpperCase());

@@ -351,6 +351,7 @@
         }
       }
 
+      window.HubUnifiedLogin?.storeCookie(localToken);
       showAlert('لديك جلسة نشطة. جاري تحويلك...', 'success');
       redirectTimer = setTimeout(() => {
         if (redirectCancelled) return;

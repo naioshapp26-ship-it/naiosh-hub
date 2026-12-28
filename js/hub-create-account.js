@@ -367,6 +367,11 @@
           : 'client.html';
       showAlert('لديك جلسة نشطة. جاري تحويلك...', 'info');
       setTimeout(() => {
+        if (window.HubUnifiedLogin?.active) {
+          // The login page verifies the session before returning to the system.
+          window.location.href = `login.html?next=${encodeURIComponent(window.HubUnifiedLogin.next)}`;
+          return;
+        }
         window.location.href = safeNext;
       }, 700);
     }
