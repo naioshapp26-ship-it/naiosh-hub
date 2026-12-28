@@ -11,6 +11,7 @@
     { id: 'orders', label: 'طلباتي', icon: 'fa-receipt' },
     { id: 'subscriptions', label: 'اشتراكاتي', icon: 'fa-rotate' },
     { id: 'packages', label: 'باقات الاشتراك', icon: 'fa-box-open', href: 'packages.html' },
+    { id: 'upgrade', label: 'وسّع أعمالك', icon: 'fa-arrow-trend-up', href: 'upgrade.html' },
     { id: 'wallet', label: 'المحفظة', icon: 'fa-wallet' },
     { id: 'invoices', label: 'الفواتير', icon: 'fa-file-invoice' },
     { id: 'requests', label: 'طلبات الخدمة', icon: 'fa-clipboard-list' },
