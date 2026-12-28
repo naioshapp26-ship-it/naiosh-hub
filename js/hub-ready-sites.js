@@ -321,7 +321,7 @@
       id: 'platforms',
       nameAr: 'منصتي — المنصات',
       tag: 'موقع جاهز',
-      desc: '١٨ منصة سيادية — اضغط للدخول.',
+      desc: 'المنصات التشغيلية — اضغط للدخول.',
       href: 'platforms.html',
       icon: 'fa-layer-group',
       tone: 'erp',

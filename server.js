@@ -34,6 +34,7 @@ const hubSystemSettings = require('./lib/hub-system-settings');
 const hubMarketingCampaigns = require('./lib/hub-marketing-campaigns');
 const hubTasks = require('./lib/hub-tasks');
 const hubEvents = require('./lib/hub-events');
+const hubConversions = require('./lib/hub-conversions');
 const hubArticles = require('./lib/hub-articles');
 const hubHigherApprovals = require('./lib/hub-higher-approvals');
 
@@ -162,6 +163,17 @@ function serveStatic(req, res) {
     return send(res, 403, 'Forbidden');
   }
 
+  // Clean marketing URLs: /systems/erp → landing/erp.html (the /systems/*.html launchers stay as they are)
+  {
+    const m = /^\/systems\/([a-z0-9-]+)\/?$/.exec(pathname);
+    if (m) {
+      const landing = path.join(ROOT, 'landing', `${m[1]}.html`);
+      if (fs.existsSync(landing)) {
+        return streamFile(landing, res, { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache' }, false);
+      }
+    }
+  }
+
   const filePath = resolveSafePath(pathname);
   if (!filePath) {
     return send(res, 403, 'Forbidden');
@@ -177,6 +189,7 @@ function serveStatic(req, res) {
     // Internal capability-readiness list (done / partial / missing) — staff only, never public
     'hub-capabilities.html',
     'hub-checklist.js',
+    'conversions.html',
   ]);
   const base = path.basename(filePath).toLowerCase();
   if (adminPages.has(base)) {
@@ -346,6 +359,14 @@ async function handleHubApi(req, res, pathname) {
   if (req.method === 'OPTIONS') {
     sendJson(res, 204, {});
     return true;
+  }
+
+  if (pathname === '/api/hub/track' || pathname === '/api/hub/track/summary') {
+    return hubConversions.handleApi(req, res, pathname, {
+      sendJson,
+      readBody,
+      requireStaff: requireHubStaffOrReject,
+    });
   }
 
   if (pathname.startsWith('/api/hub/higher-approvals')) {

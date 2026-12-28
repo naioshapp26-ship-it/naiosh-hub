@@ -79,6 +79,9 @@
             <select name="system" required>
               <option value="HUB">هوب — التشغيل الموحّد</option>
               <option value="ERP">إي آر بي</option>
+              <option value="HR">الموارد البشرية</option>
+              <option value="CRM">إدارة علاقات العملاء</option>
+              <option value="STORE">متجر نايوش</option>
               <option value="NAIS">نايس</option>
               <option value="LAW">لو</option>
               <option value="ACADEMY">أكاديمية</option>
@@ -91,6 +94,8 @@
           </label>
           <label>نوع الاستشارة
             <select name="category" required>
+              <option value="عرض توضيحي">حجز عرض توضيحي</option>
+              <option value="اهتمام">تسجيل اهتمام بنظام</option>
               <option value="تشغيل">تشغيل يومي</option>
               <option value="تفعيل">تفعيل باقة / اشتراك</option>
               <option value="صلاحيات">أدوار وصلاحيات</option>
@@ -159,5 +164,25 @@
   <script src="js/hub-audio-guide.js?v=4" defer></script>
   <script src="js/hub-ref-ids.js?v=1" defer></script>
   <script src="js/hub-site-banner.js?v=w0" defer></script>
+  <script>
+    /* Prefill from landing pages: ?topic=demo|interest&system=ERP */
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var sys = (q.get('system') || '').toUpperCase();
+      var topic = q.get('topic');
+      if (!sys && !topic) return;
+      function fill() {
+        var form = document.querySelector('select[name="system"]') && document.querySelector('select[name="system"]').form;
+        if (!form) return;
+        if (sys && form.system.querySelector('option[value="' + sys + '"]')) form.system.value = sys;
+        if (topic === 'demo') form.category.value = 'عرض توضيحي';
+        if (topic === 'interest') form.category.value = 'اهتمام';
+        var label = form.system.options[form.system.selectedIndex] ? form.system.options[form.system.selectedIndex].text : '';
+        if (form.title && !form.title.value) form.title.value = (topic === 'interest' ? 'أرغب بمعرفة موعد إطلاق ' : 'أرغب بعرض توضيحي لنظام ') + label;
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fill);
+      else fill();
+    })();
+  </script>
 </body>
 </html>

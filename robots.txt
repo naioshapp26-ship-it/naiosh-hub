@@ -2,6 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /dashboard.html
 Disallow: /hub-capabilities.html
+Disallow: /conversions.html
 Disallow: /roles-permissions.html
 Disallow: /search-admin.html
 Disallow: /rent-admin.html
