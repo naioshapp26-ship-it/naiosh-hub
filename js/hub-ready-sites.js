@@ -15,6 +15,27 @@
   /** مواقع جاهزة — كلها ما عدا كونزو */
   const READY_SITES = [
     {
+      id: 'rooms',
+      nameAr: 'قاعات نايوش',
+      tag: 'اجتماعات ومحاضرات',
+      desc: 'قاعات مباشرة بالصوت والصورة، وتسجيل المحاضرات — تدخل من المتصفح بدون برنامج.',
+      href: 'https://web-production-63e2c695.up.railway.app/',
+      live: true,
+      icon: 'fa-video',
+      tone: 'hub',
+      inProducts: true,
+      inGallery: true,
+      sidebar: { label: 'قاعاتي', icon: 'fa-video' },
+      preview: [
+        { icon: 'fa-video', label: 'اجتماع' },
+        { icon: 'fa-circle-dot', label: 'تسجيل' },
+        { icon: 'fa-share-from-square', label: 'مشاركة' },
+      ],
+      kpi: [],
+      bar: 'قاعات نايوش',
+      barSub: 'مباشر',
+    },
+    {
       id: 'erp',
       nameAr: 'نايوش إي آر بي',
       tag: 'نظام تشغيل مؤسسي',
