@@ -14,6 +14,7 @@ const { getDatabaseUrl, migrate, listTables } = require('./db/migrate');
 const hubRuntime = require('./db/hub-runtime');
 const erpAdapter = require('./lib/erp-saas-adapter');
 const hubSso = require('./lib/hub-sso');
+const hubRoomsEntry = require('./lib/hub-rooms-entry');
 const { handleAdminApi } = require('./lib/hub-rbac-admin');
 const hubUploads = require('./lib/hub-uploads');
 const hubUploadSessions = require('./lib/hub-upload-sessions');
@@ -2331,6 +2332,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost');
     if (await hubStaffAccount.handle(req, res, url)) return;
+    if (await hubRoomsEntry.handle(req, res, url)) return;
   } catch (err) {
     if (!res.headersSent) {
       sendJson(res, err.status || 500, { ok: false, error: err.message || 'خطأ في معالجة الطلب' });

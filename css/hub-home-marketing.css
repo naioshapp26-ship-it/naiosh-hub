@@ -2,6 +2,9 @@
 .hero .hero-ctas--main { display: flex; flex-wrap: wrap; gap: 12px; }
 html body.homepage .hero .hero-ctas.hero-ctas--main .hero-cta-pill.hero-cta-main { background: linear-gradient(135deg, #e2c15a, #c9a227) !important; color: #0b1530 !important; font-weight: 900 !important; font-size: 16px !important; padding: 14px 28px !important; box-shadow: 0 12px 28px rgba(201,162,39,.35) !important; }
 html body.homepage .hero .hero-ctas.hero-ctas--main .hero-cta-pill.hero-cta-demo { background: transparent !important; color: #fff !important; border: 2px solid rgba(255,255,255,.85) !important; font-size: 15px !important; padding: 12px 24px !important; box-shadow: none !important; }
+/* القاعات: تفتح بحساب هوب مباشرة */
+html body.homepage .hero .hero-ctas.hero-ctas--main .hero-cta-pill.hero-cta-rooms { background: linear-gradient(135deg, #ff2d2d, #e50914) !important; color: #fff !important; font-size: 15px !important; padding: 14px 24px !important; }
+@media (max-width: 767px) { html body.homepage .hero .hero-ctas.hero-ctas--main .hero-cta-pill.hero-cta-rooms { grid-column: 1 / -1; } }
 .hero .hero-benefits { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 10px 18px; color: #fff; font-weight: 700; }
 .hero .hero-benefits i { color: #e2c15a; margin-inline-end: 6px; }
 .hub-systems-strip { padding: 36px 0 12px; }
