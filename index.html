@@ -63,7 +63,7 @@
   <link rel="stylesheet" href="css/hub-marketplace.css" />
   <link rel="stylesheet" href="css/hub-product-gallery.css?v=31" />
   <link rel="stylesheet" href="css/hub-hero-erp.css?v=45" />
-  <link rel="stylesheet" href="css/hub-home-marketing.css?v=3" />
+  <link rel="stylesheet" href="css/hub-home-marketing.css?v=4" />
   <link rel="stylesheet" href="css/hub-balance.css?v=7" />
   <link rel="stylesheet" href="css/hub-header-actions.css?v=22" />
   <link rel="stylesheet" href="css/hub-user-facilitation.css?v=1" />
@@ -96,7 +96,7 @@
           <a href="ads.html">الإعلانات</a>
           <a href="events.html">الفعاليات</a>
           <a href="apps.html">الأنظمة</a>
-          <a href="https://web-production-63e2c695.up.railway.app/" target="_blank" rel="noopener">القاعات</a>
+          <a href="/api/hub/rooms?guest=1" target="_blank" rel="noopener">القاعات</a>
           <a href="operating.html">آلية التشغيل</a>
           <a href="system-ops.html">تشغيل الأنظمة</a>
           <a href="branches.html">الفروع</a>
@@ -141,6 +141,7 @@
         <div class="hero-ctas hero-ctas--main" aria-label="ابدأ مع نايوش هوب">
           <a class="btn btn-primary hero-cta-pill hero-cta-main" href="create-account.html?intent=trial" data-track="trial_click" data-track-system="HUB"><i class="fas fa-rocket"></i> ابدأ تجربة مجانية</a>
           <a class="btn hero-cta-pill hero-cta-demo" href="consultation.html?topic=demo" data-track="demo_click" data-track-system="HUB"><i class="fas fa-calendar-check"></i> احجز عرضًا توضيحيًا</a>
+          <a class="btn hero-cta-pill hero-cta-rooms" href="/api/hub/rooms" target="_blank" rel="noopener" title="افتح القاعات بحسابك في نايوش هوب"><i class="fas fa-video" aria-hidden="true"></i> قاعات نايوش</a>
         </div>
         <ul class="hero-benefits" aria-label="لماذا نايوش هوب">
           <li><i class="fas fa-user-check" aria-hidden="true"></i> حساب واحد لكل الأنظمة</li>
@@ -243,7 +244,7 @@
         <a href="/systems/crm"><i class="fas fa-handshake" aria-hidden="true"></i><strong>نايوش CRM</strong><span>العملاء المحتملون وخط المبيعات</span></a>
         <a href="/systems/store"><i class="fas fa-store" aria-hidden="true"></i><strong>متجر نايوش</strong><span>اعرض منتجاتك وابدأ البيع</span></a>
         <a href="/systems/academy"><i class="fas fa-graduation-cap" aria-hidden="true"></i><strong>أكاديمية نايوش</strong><span>دورات ومسارات وشهادات</span></a>
-        <a href="https://web-production-63e2c695.up.railway.app/" target="_blank" rel="noopener"><i class="fas fa-video" aria-hidden="true"></i><strong>قاعات نايوش</strong><span>اجتماعات ومحاضرات مباشرة وتسجيلها</span></a>
+        <a href="/api/hub/rooms?guest=1" target="_blank" rel="noopener"><i class="fas fa-video" aria-hidden="true"></i><strong>قاعات نايوش</strong><span>اجتماعات ومحاضرات مباشرة وتسجيلها</span></a>
       </div>
       <h3 class="hub-sectors-title">حلول حسب قطاعك</h3>
       <div class="hub-sectors-row">
@@ -642,7 +643,7 @@
   <script src="js/hub-branches-data.js" defer></script>
   <script src="js/hub-incubators-data.js" defer></script>
   <script src="js/hub-operating-model.js" defer></script>
-  <script src="js/hub-ready-sites.js?v=w2" defer></script>
+  <script src="js/hub-ready-sites.js?v=w3" defer></script>
   <script src="js/hub-live-systems.js?v=w0" defer></script>
   <script src="js/hub-store.js?v=ac1" defer></script>
   <script src="js/hub-auth.js" defer></script>

@@ -19,7 +19,7 @@
       nameAr: 'قاعات نايوش',
       tag: 'اجتماعات ومحاضرات',
       desc: 'قاعات مباشرة بالصوت والصورة، وتسجيل المحاضرات — تدخل من المتصفح بدون برنامج.',
-      href: 'https://web-production-63e2c695.up.railway.app/',
+      href: '/api/hub/rooms?guest=1',
       live: true,
       icon: 'fa-video',
       tone: 'hub',
